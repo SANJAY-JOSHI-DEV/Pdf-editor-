@@ -7,7 +7,7 @@
 <meta name="description" content="Private, in-browser PDF editor. Files never leave your device.">
 <title>Nexa PDF Editor</title>
 <!-- Strict CSP: scripts only from this page (hash-pinned at build time) and the pinned CDN. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-mEbAFWwgws+0JzHE0dU8pZKSDyVw1wV59SUv+q790Rs='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6xfwbbHuroBxYHgJMD+013XMCRqGWTXoQbn1TLNkcNY='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M16 12H40L50 22V52H16Z' fill='%23fff'/%3E%3Cpath d='M40 12V22H50Z' fill='%23fff' opacity='.55'/%3E%3Cpath d='M24 44V26L40 44V28' fill='none' stroke='%232563EB' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -556,6 +556,39 @@ body:not(.ed-dark) .page .pnum{color:#5B5E72;background:rgba(20,20,40,.07)}
   #pages{padding:30px 12px 20px;gap:34px}
   #pagebar{height:calc(54px + env(safe-area-inset-bottom))}
 }
+
+/* ===== Editor v3 (phones): slim top bar · page · floating page pill · tools + tab bar at the bottom ===== */
+.navbtn svg.i{display:none}
+#pagebar .pgrp{display:inline-flex;align-items:center;gap:4px;flex:none}
+@media (max-width:760px){
+  #appbar{border-bottom:1px solid var(--line)}
+  #main{order:4}
+  #optbar{order:5;border-top:1px solid var(--line);border-bottom:none;min-height:50px;padding:6px 12px}
+  #toolbar{order:6;flex-direction:column;padding:8px 8px calc(4px + env(safe-area-inset-bottom));gap:6px;border-top:1px solid var(--line);border-bottom:none;background:var(--glass)}
+  #tools{order:1;margin:0;max-height:62px}
+  body.chrome-min #tools{margin-top:-6px}
+  #nav{order:2;margin:0 -8px;padding:0 2px;border:none;border-top:1px solid var(--line);overflow:visible;-webkit-mask-image:none;mask-image:none;justify-content:space-between;gap:0}
+  .navbtn{flex:1 1 0;min-width:0;flex-direction:column;height:56px;padding:6px 0 2px;gap:3px;font-size:10.5px;font-weight:600;border-radius:0;color:var(--muted)}
+  .navbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .navbtn svg.i{display:block;width:44px;height:26px;padding:4px 12px;border-radius:13px;transition:background .2s,color .2s}
+  .navbtn.active,[data-theme=light] .navbtn.active{color:var(--text)}
+  .navbtn.active svg.i{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+  .navbtn.active::after{display:none}
+  .tool{height:50px;min-width:58px;border-radius:14px}
+  /* page controls float over the page, above the dock */
+  #pagebar{position:fixed;left:0;right:0;bottom:calc(var(--dock,120px) + 10px);height:auto;padding:0 10px;background:transparent!important;border:none;z-index:30;pointer-events:none;transition:bottom .25s ease}
+  #pagebar>*{pointer-events:auto}
+  #pagebar .pgrp,#pagebar .zoomgrp{display:inline-flex;align-items:center;background:color-mix(in srgb,#15151C 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px;padding:3px;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);color:#fff}
+  #pagebar .btn{color:#fff;min-width:36px;height:36px;padding:0 6px;border-radius:12px}
+  #pagebar .btn:disabled{color:rgba(255,255,255,.35)}
+  #pagebar .pagenav{color:rgba(255,255,255,.7);font-size:13px;gap:5px}
+  #pagebar .pagenav input{width:38px;height:30px;min-height:0;padding:0;border-radius:9px;background:rgba(255,255,255,.12)!important;color:#fff;border:none;font-size:14px}
+  #pagebar .zoomlbl{color:#fff;min-width:50px;font-size:12.5px}
+  body.panel-open #pagebar,body.chrome-min #pagebar .zoomgrp{opacity:0;pointer-events:none}
+  #pagebar,#pagebar .zoomgrp{transition:opacity .2s,bottom .25s ease}
+  #pages{padding:20px 12px calc(84px);gap:34px}
+  #toasts{bottom:calc(var(--dock,120px) + 64px)}
+}
 </style>
 </head>
 <body>
@@ -636,13 +669,13 @@ body:not(.ed-dark) .page .pnum{color:#5B5E72;background:rgba(20,20,40,.07)}
 
 <div id="toolbar">
 <nav id="nav" aria-label="Menu">
-  <button class="btn navbtn" data-panel="file">File</button>
-  <button class="btn navbtn active" data-panel="edit">Edit</button>
-  <button class="btn navbtn" data-panel="insert">Insert</button>
-  <button class="btn navbtn" data-panel="watermark">Watermark</button>
-  <button class="btn navbtn" data-panel="pages">Pages</button>
-  <button class="btn navbtn" data-panel="convert">Convert</button>
-  <button class="btn navbtn" data-panel="more">Tools</button>
+  <button class="btn navbtn" data-panel="file"><svg class="i"><use href="#i-file"/></svg><span>File</span></button>
+  <button class="btn navbtn active" data-panel="edit"><svg class="i"><use href="#i-edit"/></svg><span>Edit</span></button>
+  <button class="btn navbtn" data-panel="insert"><svg class="i"><use href="#i-plus"/></svg><span>Insert</span></button>
+  <button class="btn navbtn" data-panel="watermark"><svg class="i"><use href="#i-wm"/></svg><span>Watermark</span></button>
+  <button class="btn navbtn" data-panel="pages"><svg class="i"><use href="#i-pages"/></svg><span>Pages</span></button>
+  <button class="btn navbtn" data-panel="convert"><svg class="i"><use href="#i-replace"/></svg><span>Convert</span></button>
+  <button class="btn navbtn" data-panel="more"><svg class="i"><use href="#i-grid"/></svg><span>Tools</span></button>
 </nav>
 <div id="tools" aria-label="Edit tools">
   <button class="btn tool active" data-tool="select"><svg class="i"><use href="#i-select"/></svg>Select</button>
@@ -729,10 +762,10 @@ body:not(.ed-dark) .page .pnum{color:#5B5E72;background:rgba(20,20,40,.07)}
 </div>
 
 <div id="pagebar">
-  <button class="btn" id="sbToggle" title="All pages" aria-label="All pages"><svg class="i"><use href="#i-grid"/></svg></button>
+  <span class="pgrp"><button class="btn" id="sbToggle" title="All pages" aria-label="All pages"><svg class="i"><use href="#i-grid"/></svg></button>
   <button class="btn" id="btnPrev" title="Previous page" aria-label="Previous page"><svg class="i"><use href="#i-chevl"/></svg></button>
   <span class="pagenav"><input id="pageInput" type="text" inputmode="numeric" value="0" aria-label="Go to page"><span>of</span><span id="pageCount">0</span></span>
-  <button class="btn" id="btnNext" title="Next page" aria-label="Next page"><svg class="i"><use href="#i-chevr"/></svg></button>
+  <button class="btn" id="btnNext" title="Next page" aria-label="Next page"><svg class="i"><use href="#i-chevr"/></svg></button></span>
   <span class="grow"></span>
   <span class="zoomgrp"><button class="btn" id="btnZoomOut" title="Zoom out" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button><button class="btn zoomlbl" id="zoomLbl" title="Fit width">100%</button><button class="btn" id="btnZoomIn" title="Zoom in" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button></span>
 </div>
@@ -5585,6 +5618,15 @@ function wireUI() {
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#ctx')) hideCtx(); }, true);
   $('#viewer').addEventListener('scroll', hideCtx, { passive: true });
   wireChromeAutoHide();
+  const setDock = () => {
+    const tb = $('#toolbar'), ob = $('#optbar');
+    let top = tb.getBoundingClientRect().top;
+    if (ob.offsetHeight) top = Math.min(top, ob.getBoundingClientRect().top);
+    const h = window.innerWidth <= 760 && tb.offsetHeight ? Math.max(0, window.innerHeight - top) : 0;
+    document.documentElement.style.setProperty('--dock', h + 'px');
+  };
+  const dockRO = new ResizeObserver(setDock);
+  dockRO.observe($('#toolbar')); dockRO.observe($('#optbar')); addEventListener('resize', setDock);
   $('#sbToggle').onclick = () => { if (window.innerWidth <= 760) $('#sidebar').classList.toggle('open'); else { document.body.classList.toggle('sb-closed'); redrawOverlays(); } };
   $('#pageInput').onchange = (e) => { const n = parseInt(e.target.value, 10); if (n >= 1) goToPage(n - 1); else e.target.value = state.current + 1; };
   $('#pageInput').onfocus = (e) => e.target.select();
