@@ -7,7 +7,7 @@
 <meta name="description" content="Private, in-browser PDF editor. Files never leave your device.">
 <title>Nexa PDF Editor</title>
 <!-- Strict CSP: scripts only from this page (hash-pinned at build time) and the pinned CDN. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1KbY14P7j9dxunPT1R149K73Ok5+tjpPp2ucdE97Tgg='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1iZGga3Q9xFqiFKI71etN+850yT8wcvvRXuSYrxOoqQ='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M16 12H40L50 22V52H16Z' fill='%23fff'/%3E%3Cpath d='M40 12V22H50Z' fill='%23fff' opacity='.55'/%3E%3Cpath d='M24 44V26L40 44V28' fill='none' stroke='%232563EB' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -464,6 +464,66 @@ body.on-home #toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+
+/* ===== Nexa inner UI: cards, fields, switches, swatches, steppers ===== */
+.psec{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:14px 14px 8px;margin-bottom:12px}
+.psec h3{font-size:11.5px;letter-spacing:.7px;margin:0 0 12px;color:var(--muted);font-weight:700}
+.psec>.note:not(.warn):not(.err),.psec .note.soft{background:transparent;border:none;padding:0 2px;margin:2px 0 12px;font-size:12.5px}
+.psec .btn.outline,.psec select,.psec input:not([type]),.psec input[type=text],.psec input[type=number],.psec input[type=password],.psec textarea{background:var(--panel)}
+.psec>.btn,.psec>div>.btn.primary{margin-bottom:8px}
+.note{border-radius:14px;display:block}
+.note.warn,.note.err{border-width:1px}
+select,input:not([type]),input[type=text],input[type=number],input[type=password],input[type=search],input[type=email],input[type=date],textarea{background:var(--panel2);border:1px solid var(--line);min-height:44px;border-radius:12px;font-size:15px;padding:9px 12px;color:var(--text)}
+select{-webkit-appearance:none;appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8FA3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+.col>label,.row>label{font-size:13.5px;font-weight:600;color:var(--text)}
+.row>label{gap:9px}
+/* colour pickers: round swatches */
+input[type=color]{-webkit-appearance:none;appearance:none;width:40px;height:40px;min-width:40px;border-radius:50%;padding:3px;border:2px solid var(--line);background:transparent;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
+input[type=color]::-moz-color-swatch{border:none;border-radius:50%}
+/* on/off options: switches, one per line, text left and switch right */
+label.row:has(>input[type=checkbox]){display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;margin:0;font-size:14px;line-height:1.4;font-weight:500}
+label.row:has(>input[type=checkbox])+label.row:has(>input[type=checkbox]){border-top:1px solid var(--line)}
+label.row>input[type=checkbox]{position:relative;width:48px!important;height:28px!important;border-radius:14px;border:none;background:color-mix(in srgb,var(--text) 18%,transparent);margin:0!important;box-shadow:none;display:block;flex:none}
+label.row>input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,1.3,.5,1);border:none;transform:none}
+label.row>input[type=checkbox]:checked{background:var(--accent);box-shadow:none}
+label.row>input[type=checkbox]:checked::after{width:22px;height:22px;border:none;transform:translateX(20px)}
+/* settings list rows */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;min-height:52px}
+.set-row+.set-row,.set-row+label.row,label.row+.set-row{border-top:1px solid var(--line)}
+.sr-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sr-t b{font-size:14.5px;font-weight:600;color:var(--text)}
+.sr-t small{font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.35}
+.set-row select{max-width:58%;flex:1}
+.ctl{display:flex;align-items:center;gap:10px;flex:none}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex:none}
+.seg button{border:none;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;height:34px;padding:0 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:0 4px 12px -4px var(--glow)}
+.seg button .i{width:16px;height:16px}
+.swatches{display:flex;gap:10px;flex:none}
+.swatches button{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel),0 0 0 3px transparent;transition:box-shadow .15s,transform .15s}
+.swatches button.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px currentColor}
+.swatches button:active{transform:scale(.9)}
+.swatches button .i{width:16px;height:16px;color:#fff;stroke-width:3}
+.stepper{display:inline-flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;height:40px;overflow:hidden}
+.stepper button{width:34px;height:100%;border:none;background:transparent;color:var(--text);font-size:18px;cursor:pointer}
+.stepper button:active{background:var(--panel2)}
+.stepper input[type=number]{width:44px;min-height:0;height:100%;border:none;border-radius:0;background:transparent!important;text-align:center;padding:0;font-weight:600;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus{box-shadow:none}
+.font-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.font-item .fi-ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
+.ed-dark .font-item .fi-ic,[data-theme=dark] .font-item .fi-ic{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.font-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.btn.block{width:100%}
+.saved-hint{font-size:12px;color:var(--muted);text-align:center;margin:4px 0 2px}
+/* modal polish */
+.modal .mh{font-size:19px}
+.modal .mb .row{gap:12px}
+.modal textarea{min-height:110px}
+.modal .mf .btn{min-width:96px}
+.modal .mf .btn:not(.primary){background:var(--panel2);border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -493,7 +553,7 @@ body.on-home #toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
   <symbol id="i-wm" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M4 4l16 16"/></symbol>
   <symbol id="i-form" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
   <symbol id="i-export" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 5"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M5 13a7 7 0 1 0 2-6L4 9"/></symbol>
   <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19 13a7 7 0 1 1-2-6l3 2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
@@ -1010,7 +1070,7 @@ const idbFonts = (op, val) => idbDo('fonts', op === 'all' ? 'readonly' : 'readwr
 /*
  * "Continue where I left off": the working document is kept in this browser's IndexedDB.
  * Source PDFs are immutable, so each one is written once; only the small page/overlay JSON is
- * rewritten on every edit. Nothing ever leaves the device. Turn off in Settings or use More → Close file.
+ * rewritten on every edit. Nothing ever leaves the device. Turn off in Settings or use File → Close file.
  */
 const persist = { done: new Set(), busy: false, again: false, off: false, warned: false };
 const PERSIST_LIMIT = 400 * 1048576;
@@ -1075,7 +1135,7 @@ async function persistSession() {
     console.warn('persist', e);
     if (!persist.warned) { persist.warned = true; toast('Could not keep this file on the device (storage full or blocked). It will be lost when you close the app — download it to keep it.', 'warn', 9000); }
   } finally {
-    persist.busy = false;
+    persist.busy = false; updateSaveState();
     if (persist.again) { persist.again = false; persistSession(); }
   }
 }
@@ -4174,16 +4234,16 @@ const convState = { text: null, garbled: false, badLines: false };
 function panelConvert(b) {
   const has = state.pages.length > 0;
   b.innerHTML = `
-    <div class="grid2">
-      <button class="tile" id="cvTxt" ${has ? '' : 'disabled'}><b>PDF → Text</b><small>copy all text</small></button>
-      <button class="tile" id="cvWord" ${has ? '' : 'disabled'}><b>PDF → Word</b><small>.docx file</small></button>
-      <button class="tile" id="cvOcr" ${has ? '' : 'disabled'}><b>Scan / OCR</b><small>photos, scans, broken Hindi</small></button>
-      <button class="tile" id="cvImg" ${has ? '' : 'disabled'}><b>PDF → JPG</b><small>one image per page</small></button>
-      <button class="tile" id="cvPics" ${has ? '' : 'disabled'}><b>Extract pictures</b><small>all diagrams (ZIP)</small></button>
-      <button class="tile" id="cvT2P"><b>Text → PDF</b><small>type or paste</small></button>
-      <button class="tile" id="cvI2P"><b>Photos → PDF</b><small>JPG / PNG</small></button>
-      <button class="tile" id="cvCmp" ${has ? '' : 'disabled'}><b>Compress</b><small>smaller file</small></button>
-      <button class="tile" id="cvMerge"><b>Merge PDFs</b><small>join files</small></button>
+    <div class="grid2 tiles-ic">
+      <button class="tile" id="cvTxt" ${has ? '' : 'disabled'}><svg class="i"><use href="#i-text"/></svg><span><b>PDF → Text</b><small>copy all text</small></span></button>
+      <button class="tile" id="cvWord" ${has ? '' : 'disabled'}><svg class="i"><use href="#i-word"/></svg><span><b>PDF → Word</b><small>.docx file</small></span></button>
+      <button class="tile" id="cvOcr" ${has ? '' : 'disabled'}><svg class="i"><use href="#i-find"/></svg><span><b>Scan / OCR</b><small>photos, scans, broken Hindi</small></span></button>
+      <button class="tile" id="cvImg" ${has ? '' : 'disabled'}><svg class="i"><use href="#i-image"/></svg><span><b>PDF → JPG</b><small>one image per page</small></span></button>
+      <button class="tile" id="cvPics" ${has ? '' : 'disabled'}><svg class="i"><use href="#i-image"/></svg><span><b>Extract pictures</b><small>all diagrams (ZIP)</small></span></button>
+      <button class="tile" id="cvT2P"><svg class="i"><use href="#i-edit"/></svg><span><b>Text → PDF</b><small>type or paste</small></span></button>
+      <button class="tile" id="cvI2P"><svg class="i"><use href="#i-camera"/></svg><span><b>Photos → PDF</b><small>JPG / PNG</small></span></button>
+      <button class="tile" id="cvCmp" ${has ? '' : 'disabled'}><svg class="i"><use href="#i-compress"/></svg><span><b>Compress</b><small>smaller file</small></span></button>
+      <button class="tile" id="cvMerge"><svg class="i"><use href="#i-merge"/></svg><span><b>Merge PDFs</b><small>join files</small></span></button>
     </div>
     <div class="row hidden" id="ocrRow"><label>OCR language <select id="ocrLang"><option value="hin+eng">Hindi + English</option><option value="eng">English</option><option value="hin">Hindi</option></select></label><button class="btn primary" id="ocrGo">Start OCR</button></div>
     <div id="cvOut"></div>`;
@@ -4248,19 +4308,19 @@ async function textToPdfDialog(initial) {
 /* ---- More ---- */
 function panelMore(b) {
   b.innerHTML = `<button class="btn primary big" id="mrSave"><svg class="i"><use href="#i-save"/></svg>Download PDF</button>
-  <div class="grid2">
-    <button class="tile" id="mrHF" ${state.pages.length ? '' : 'disabled'}><b>Header / footer</b><small>text on every page</small></button>
-    <button class="tile" id="mrAll"><b>All tools</b><small>convert, scan, merge…</small></button>
-    <button class="tile" data-open="find"><b>Find text</b><small>search & highlight</small></button>
-    <button class="tile" data-open="forms"><b>Fill form</b><small>form fields</small></button>
-    <button class="tile" data-open="export"><b>Save options</b><small>images, compress, privacy</small></button>
-    <button class="tile" data-tool2="field"><b>Add form field</b><small>fillable box</small></button>
-    <button class="tile" data-open="settings"><b>Settings</b><small>fonts, defaults</small></button>
-    <button class="tile" id="mrImg" ${state.pages.length ? '' : 'disabled'}><b>Download as image</b><small>PNG or JPG of pages</small></button>
-    <button class="tile" id="mrShare" ${state.pages.length ? '' : 'disabled'}><b>Share / Drive</b><small>save to Google Drive</small></button>
-    ${lockEnabled() ? '<button class="tile" id="mrLock"><b>Lock now</b><small>PIN needed to open</small></button>' : '<button class="tile" data-open="settings"><b>App lock</b><small>set a PIN</small></button>'}
-    <button class="tile" id="mrClose" ${state.pages.length ? '' : 'disabled'}><b>Close file</b><small>forget it from this phone</small></button>
-    <button class="tile" id="mrTheme"><b>${state.settings.theme === 'light' ? 'Dark mode' : 'Light mode'}</b><small>change look</small></button>
+  <div class="grid2 tiles-ic">
+    <button class="tile" id="mrHF" ${state.pages.length ? '' : 'disabled'}><svg class="i"><use href="#i-header"/></svg><span><b>Header / footer</b><small>text on every page</small></span></button>
+    <button class="tile" id="mrAll"><svg class="i"><use href="#i-grid"/></svg><span><b>All tools</b><small>convert, scan, merge…</small></span></button>
+    <button class="tile" data-open="find"><svg class="i"><use href="#i-find"/></svg><span><b>Find text</b><small>search & highlight</small></span></button>
+    <button class="tile" data-open="forms"><svg class="i"><use href="#i-form"/></svg><span><b>Fill form</b><small>form fields</small></span></button>
+    <button class="tile" data-open="export"><svg class="i"><use href="#i-export"/></svg><span><b>Save options</b><small>images, compress, privacy</small></span></button>
+    <button class="tile" data-tool2="field"><svg class="i"><use href="#i-field"/></svg><span><b>Add form field</b><small>fillable box</small></span></button>
+    <button class="tile" data-open="settings"><svg class="i"><use href="#i-gear"/></svg><span><b>Settings</b><small>fonts, defaults</small></span></button>
+    <button class="tile" id="mrImg" ${state.pages.length ? '' : 'disabled'}><svg class="i"><use href="#i-image"/></svg><span><b>Download as image</b><small>PNG or JPG of pages</small></span></button>
+    <button class="tile" id="mrShare" ${state.pages.length ? '' : 'disabled'}><svg class="i"><use href="#i-share"/></svg><span><b>Share / Drive</b><small>save to Google Drive</small></span></button>
+    ${lockEnabled() ? '<button class="tile" id="mrLock"><svg class="i"><use href="#i-lock"/></svg><span><b>Lock now</b><small>PIN needed to open</small></span></button>' : '<button class="tile" data-open="settings"><svg class="i"><use href="#i-lock"/></svg><span><b>App lock</b><small>set a PIN</small></span></button>'}
+    <button class="tile" id="mrClose" ${state.pages.length ? '' : 'disabled'}><svg class="i"><use href="#i-close"/></svg><span><b>Close file</b><small>forget it from this phone</small></span></button>
+    <button class="tile" id="mrTheme"><svg class="i"><use href="#i-moon"/></svg><span><b>${state.settings.theme === 'light' ? 'Dark mode' : 'Light mode'}</b><small>change look</small></span></button>
   </div>
   <div class="note">Tip: in <b>Edit</b>, tap any text, picture or line of the PDF to edit, delete or save it. To open a file from Google Drive, use <b>File → Open</b> and choose Drive in your phone's file picker.</div>`;
   $('#mrSave', b).onclick = downloadPdf;
@@ -5300,7 +5360,7 @@ function panelExport(b) {
     <label>Quality <select id="exScale"><option value="1">72 dpi</option><option value="2" selected>144 dpi</option><option value="3">216 dpi</option><option value="4.17">300 dpi</option></select></label></div>
     <div class="col"><input type="text" id="exRange" placeholder="Pages (blank = all), e.g. 1-3"></div>
     <button class="btn outline" id="exImg" style="width:100%">Export images (ZIP)</button></div>
-  <div class="psec"><h3>Autosave</h3><label class="row"><input type="checkbox" id="exRemember" ${state.settings.remember ? 'checked' : ''}> Keep my file on this device so it is still here when I come back (stored only in this browser, never uploaded)</label><div class="note">Your open file and all edits are saved automatically inside this browser (on this device only) and come back when you reopen the app. Use <b>More → Close file</b> to forget it. Very large files (over ~400 MB) are not kept.${s ? `<br>Last saved: ${new Date(s.savedAt).toLocaleString()} (${esc(s.name)})` : ''}</div></div>`;
+  <div class="psec"><h3>Autosave</h3><label class="row"><input type="checkbox" id="exRemember" ${state.settings.remember ? 'checked' : ''}> Keep my file on this device so it is still here when I come back (stored only in this browser, never uploaded)</label><div class="note">Your open file and all edits are saved automatically inside this browser (on this device only) and come back when you reopen the app. Use <b>File → Close file</b> to forget it. Very large files (over ~400 MB) are not kept.${s ? `<br>Last saved: ${new Date(s.savedAt).toLocaleString()} (${esc(s.name)})` : ''}</div></div>`;
   $('#exStrip', b).onchange = e => { state.stripMeta = e.target.checked; };
   $('#exRemember', b).onchange = async e => {
     state.settings.remember = e.target.checked; saveSettings();
@@ -5316,27 +5376,41 @@ function panelExport(b) {
 function panelSettings(b) {
   const s = state.settings;
   const fonts = [...state.fonts.values()];
-  b.innerHTML = `<div class="psec"><h3>Defaults</h3>
-    <div class="col"><label>Default font</label><select id="stFont">${fontOptionsHTML(s.font)}</select></div>
-    <div class="row"><label>Text color <input type="color" id="stTColor" value="${safeColor(s.textColor)}"></label><label>Font size <input type="number" id="stSize" min="4" max="200" value="${safeNum(s.fontSize, 16)}" style="width:64px"></label></div>
-    <div class="row"><label>Pen color <input type="color" id="stColor" value="${safeColor(s.color)}"></label><label>Pen width <input type="number" id="stWidth" min="0.5" max="30" step="0.5" value="${safeNum(s.width, 3)}" style="width:64px"></label></div>
-    <button class="btn outline" id="stApply">Save defaults</button></div>
-  <div class="psec"><h3>Appearance</h3>
-    <div class="row">${ACCENTS.map(a => `<button class="btn ${s.accent === a ? 'active' : 'outline'}" data-accent="${a}"><span style="width:14px;height:14px;border-radius:7px;background:${ACCENT_HEX[a]};display:inline-block"></span>${a[0].toUpperCase() + a.slice(1)}</button>`).join('')}</div>
-    <label class="row"><input type="checkbox" id="stTheme" ${s.theme === 'light' ? 'checked' : ''}> Light theme</label>
-    <label class="row"><input type="checkbox" id="stEdDark" ${s.editorDark ? 'checked' : ''}> Dark editor (the page stands out on a dark background)</label></div>
-  <div class="psec"><h3>Fonts on this device</h3>${fonts.length ? fonts.map(f => `<div class="row"><span style="flex:1">${esc(f.name)}</span><button class="btn sm danger" data-delfont="${esc(f.id)}">Remove</button></div>`).join('') : '<p class="note">No custom fonts yet. Upload a TTF/OTF (e.g. Noto Sans Devanagari for Hindi).</p>'}
-    <button class="btn outline" id="stUpFont">Upload font…</button></div>
-  <div class="psec"><h3>App lock</h3><div id="lockBox"></div></div>
-  <div class="psec"><h3>Works offline</h3><div id="offBox"></div></div>
-  <div class="psec"><h3>Privacy</h3><div class="note">Files are processed only in this browser. Nothing is uploaded. If "keep my file" is on, the file, your fonts and a saved signature stay on this device — on a shared phone, use <b>Close file</b> or <b>Clear all local data</b>.</div>
-    <div class="row"><button class="btn outline danger" id="stClear">Clear all local data</button></div></div>`;
-  $('#stFont', b).onchange = async e => { if (e.target.value === '__upload') { const id = await pickFontFile(); renderPanel(); if (id) $('#stFont').value = id; } };
-  $('#stApply', b).onclick = () => {
-    Object.assign(s, { font: $('#stFont', b).value === '__upload' ? s.font : $('#stFont', b).value, textColor: $('#stTColor', b).value, fontSize: clamp(+$('#stSize', b).value || 16, 4, 200), color: $('#stColor', b).value, width: clamp(+$('#stWidth', b).value || 3, 0.5, 30) });
-    saveSettings(); initOpts(); renderOptbar(); toast('Defaults saved.', 'ok');
+  const step = (id, v, min, max, st) => `<div class="stepper"><button type="button" data-step="-${st}" aria-label="Less">−</button><input type="number" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><button type="button" data-step="${st}" aria-label="More">+</button></div>`;
+  b.innerHTML = `<div class="psec"><h3>APPEARANCE</h3>
+    <div class="set-row"><div class="sr-t"><b>Theme</b><small>Home screen and menus</small></div>
+      <div class="seg"><button data-th="light" class="${s.theme === 'light' ? 'on' : ''}"><svg class="i"><use href="#i-sun"/></svg>Light</button><button data-th="dark" class="${s.theme !== 'light' ? 'on' : ''}"><svg class="i"><use href="#i-moon"/></svg>Dark</button></div></div>
+    <div class="set-row"><div class="sr-t"><b>Accent colour</b><small>${esc(s.accent[0].toUpperCase() + s.accent.slice(1))}</small></div>
+      <div class="swatches">${ACCENTS.map(a => `<button data-accent="${a}" class="${s.accent === a ? 'on' : ''}" title="${a}" aria-label="${a}" style="background:${ACCENT_HEX[a]};color:${ACCENT_HEX[a]}">${s.accent === a ? '<svg class="i"><use href="#i-check"/></svg>' : ''}</button>`).join('')}</div></div>
+    <label class="row"><input type="checkbox" id="stEdDark" ${s.editorDark ? 'checked' : ''}><span class="sr-t"><b>Dark editor</b><small>The page stands out on a dark background</small></span></label></div>
+  <div class="psec"><h3>TEXT &amp; PEN DEFAULTS</h3>
+    <div class="set-row"><div class="sr-t"><b>Font</b><small>For new text</small></div><select id="stFont">${fontOptionsHTML(s.font)}</select></div>
+    <div class="set-row"><div class="sr-t"><b>Text</b><small>Colour and size</small></div><div class="ctl"><input type="color" id="stTColor" value="${safeColor(s.textColor)}" title="Text colour">${step('stSize', safeNum(s.fontSize, 16), 4, 200, 1)}</div></div>
+    <div class="set-row"><div class="sr-t"><b>Pen</b><small>Colour and width</small></div><div class="ctl"><input type="color" id="stColor" value="${safeColor(s.color)}" title="Pen colour">${step('stWidth', safeNum(s.width, 3), 0.5, 30, 0.5)}</div></div>
+    <div class="saved-hint" id="stHint">Changes are saved automatically</div></div>
+  <div class="psec"><h3>FONTS ON THIS DEVICE</h3>${fonts.length ? fonts.map(f => `<div class="font-item"><div class="fi-ic">Aa</div><span>${esc(f.name)}</span><button class="btn sm danger" data-delfont="${esc(f.id)}">Remove</button></div>`).join('') : '<p class="note">No custom fonts yet. Upload a TTF/OTF file (for example Noto Sans Devanagari for Hindi).</p>'}
+    <button class="btn outline block" id="stUpFont" style="margin-top:10px"><svg class="i"><use href="#i-plus"/></svg>Upload font</button></div>
+  <div class="psec"><h3>APP LOCK</h3><div id="lockBox"></div></div>
+  <div class="psec"><h3>WORKS OFFLINE</h3><div id="offBox"></div></div>
+  <div class="psec"><h3>PRIVACY</h3><div class="note">Files are processed only on this device. Nothing is uploaded. Kept files, your fonts and a saved signature stay on this device. On a shared phone, use <b>File → Close file</b> or clear everything below.</div>
+    <button class="btn outline danger block" id="stClear"><svg class="i"><use href="#i-trash"/></svg>Clear all local data</button></div>
+  <div class="saved-hint">Nexa PDF Editor · works on your device</div>`;
+  const saveDefaults = () => {
+    const f = $('#stFont', b).value;
+    Object.assign(s, { font: f === '__upload' ? s.font : f, textColor: $('#stTColor', b).value, fontSize: clamp(+$('#stSize', b).value || 16, 4, 200), color: $('#stColor', b).value, width: clamp(+$('#stWidth', b).value || 3, 0.5, 30) });
+    saveSettings(); initOpts(); renderOptbar();
+    const h = $('#stHint', b); if (h) { h.textContent = 'Saved ✓'; clearTimeout(h._t); h._t = setTimeout(() => { h.textContent = 'Changes are saved automatically'; }, 1500); }
   };
-  $('#stTheme', b).onchange = e => { s.theme = e.target.checked ? 'light' : 'dark'; applyTheme(); saveSettings(); };
+  $$('.stepper', b).forEach(st => {
+    const inp = $('input', st);
+    $$('button', st).forEach(x => x.onclick = () => {
+      const v = Math.round((+inp.value + +x.dataset.step) * 10) / 10;
+      inp.value = clamp(v, +inp.min, +inp.max); saveDefaults();
+    });
+  });
+  $('#stFont', b).onchange = async e => { if (e.target.value === '__upload') { const id = await pickFontFile(); if (id) s.font = id; renderPanel(); return; } saveDefaults(); };
+  for (const id of ['#stTColor', '#stColor', '#stSize', '#stWidth']) $(id, b).onchange = saveDefaults;
+  $$('[data-th]', b).forEach(x => x.onclick = () => { s.theme = x.dataset.th; applyTheme(); saveSettings(); renderPanel(); });
   $('#stEdDark', b).onchange = e => { s.editorDark = e.target.checked; applyTheme(); saveSettings(); };
   $$('[data-accent]', b).forEach(x => x.onclick = () => { s.accent = x.dataset.accent; applyTheme(); saveSettings(); renderPanel(); });
   $('#stUpFont', b).onclick = async () => { await pickFontFile(); renderPanel(); };
