@@ -1,7 +1,7 @@
-/* PDF Desk service worker.
+/* Nexa PDF Editor service worker.
    Caches ONLY the app itself (page, icons, bundled libraries and fonts in ./vendor). User PDFs are never fetched
    over the network, so they are never cached here. Everything the app needs is same-origin, so it works offline. */
-const CACHE = 'pdfdesk-v8';   // keep in sync with OFFLINE_CACHE in index.html
+const CACHE = 'nexa-v1';   // keep in sync with OFFLINE_CACHE in index.html
 const CORE = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './vendor/runtime.js', './vendor/pdf-lib.min.js', './vendor/fontkit.umd.min.js', './vendor/jszip.min.js',

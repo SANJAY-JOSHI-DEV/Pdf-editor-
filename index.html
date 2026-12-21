@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#090c15">
+<meta name="theme-color" content="#F4F5FA">
 <meta name="description" content="Private, in-browser PDF editor. Files never leave your device.">
-<title>PDF Desk</title>
+<title>Nexa PDF Editor</title>
 <!-- Strict CSP: scripts only from this page (hash-pinned at build time) and the pinned CDN. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-YjhWLWRxDq+YLAVuQbWDwCA6xQCDRvaq3benYHqZ3KY='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1KbY14P7j9dxunPT1R149K73Ok5+tjpPp2ucdE97Tgg='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b8cff'/%3E%3Cpath d='M20 12h18l10 10v30H20z' fill='%23fff'/%3E%3Cpath d='M38 12v10h10' fill='%23cddaff'/%3E%3Cpath d='M25 44l14-14 4 4-14 14h-4z' fill='%235b8cff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M16 12H40L50 22V52H16Z' fill='%23fff'/%3E%3Cpath d='M40 12V22H50Z' fill='%23fff' opacity='.55'/%3E%3Cpath d='M24 44V26L40 44V28' fill='none' stroke='%232563EB' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <!-- Libraries are bundled in ./vendor (exact npm files, with integrity hashes), so the app works fully offline
      and talks to no third-party server. pdf.js 3.x is the last line that ships a classic (non-module) build. -->
 <script src="vendor/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"></script>
@@ -20,48 +20,47 @@
 <script src="vendor/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"></script>
 <style>
 /* =====================================================================
-   PDF Desk — "Aurora glass" design system
-   Frosted-glass surfaces over a soft aurora backdrop, one accent gradient, 8-pt spacing,
-   radii 10/14/18/26, 40-px touch targets. Dark + light themes. Falls back to solid colours when
-   the browser has no backdrop-filter or the user asked for reduced transparency.
+   Nexa PDF Editor — "Clean" design system
+   Calm light home, dark editor canvas so the page stands out, one accent colour (Blue / Coral / Emerald,
+   chosen in Settings), soft shadows, 8-pt spacing, radii 10/14/18/26, 40-px+ touch targets. Light + dark.
    ===================================================================== */
 :root{
-  color-scheme:dark;
-  --bg:#090c15; --text:#eef1fb; --muted:#a3acc8;
-  --accent:#8191ff; --accent2:#a184ff; --grad:linear-gradient(135deg,#6a82ff 0%,#9467ff 100%);
-  --danger:#ff6f84; --warn:#ffb84d; --ok:#38dca4;
-  --glass:rgba(22,27,44,.56); --glass-solid:#161b2c;
-  --panel:rgba(25,31,52,.90); --panel-solid:#1b2136;
-  --panel2:rgba(255,255,255,.075); --bg2:var(--glass);
-  --line:rgba(255,255,255,.13); --hi:inset 0 1px 0 rgba(255,255,255,.13);
-  --shadow:0 12px 34px rgba(0,0,0,.40),0 2px 8px rgba(0,0,0,.28);
-  --blur:blur(18px) saturate(1.55); --glow:rgba(120,135,255,.40);
-  --aurora-a:rgba(106,130,255,.42); --aurora-b:rgba(168,85,247,.30); --aurora-c:rgba(34,211,238,.22); --aurora-d:rgba(244,114,182,.16);
+  color-scheme:light;
+  --accent:#2563EB; --accent-ink:#1E40AF; --accent-soft:#E6EEFF;
+  --bg:#F4F5FA; --text:#15142B; --muted:#5F6178;
+  --accent2:var(--accent); --grad:var(--accent);
+  --danger:#D92D20; --warn:#B76E00; --ok:#0E9F6E;
+  --glass:#FFFFFF; --glass-solid:#FFFFFF;
+  --panel:#FFFFFF; --panel-solid:#FFFFFF;
+  --panel2:rgba(21,20,43,.05); --bg2:var(--glass);
+  --line:rgba(21,20,43,.10); --hi:0 0 0 0 transparent;
+  --shadow:0 1px 2px rgba(20,20,50,.05),0 10px 28px -10px rgba(30,30,80,.18);
+  --blur:none; --glow:color-mix(in srgb,var(--accent) 30%,transparent);
+  --canvas:#1C1C24; --canvas-dot:#2E2E39;
   --r1:10px; --r2:14px; --r3:18px; --r4:26px;
 }
-[data-theme=light]{
-  color-scheme:light;
-  --bg:#e7ecfb; --text:#131a31; --muted:#566085;
-  --accent:#4a5ee6; --accent2:#7650ee; --grad:linear-gradient(135deg,#5870f6 0%,#8a5cf5 100%);
-  --danger:#d6344f; --warn:#b86e00; --ok:#0c9a70;
-  --glass:rgba(255,255,255,.62); --glass-solid:#f4f7ff;
-  --panel:rgba(255,255,255,.90); --panel-solid:#ffffff;
-  --panel2:rgba(25,35,80,.06); --bg2:var(--glass);
-  --line:rgba(25,35,80,.12); --hi:inset 0 1px 0 rgba(255,255,255,.95);
-  --shadow:0 12px 34px rgba(45,60,120,.18),0 2px 8px rgba(45,60,120,.10);
-  --glow:rgba(88,112,246,.30);
-  --aurora-a:rgba(88,112,246,.30); --aurora-b:rgba(168,85,247,.22); --aurora-c:rgba(34,211,238,.20); --aurora-d:rgba(244,114,182,.18);
+[data-accent=coral]{--accent:#E2461F;--accent-ink:#A9330F;--accent-soft:#FFEDE7}
+[data-accent=emerald]{--accent:#058A5E;--accent-ink:#04603F;--accent-soft:#DDF6EC}
+[data-theme=dark],.ed-dark{
+  color-scheme:dark;
+  --bg:#111118; --text:#F2F2F7; --muted:#A2A2B5;
+  --danger:#FF6B5E; --warn:#F5B544; --ok:#3DDC97;
+  --glass:#17171F; --glass-solid:#17171F;
+  --panel:#1D1D26; --panel-solid:#1D1D26;
+  --panel2:rgba(255,255,255,.065); --bg2:var(--glass);
+  --line:rgba(255,255,255,.10);
+  --shadow:0 12px 30px -8px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.3);
+  --accent-soft:color-mix(in srgb,var(--accent) 22%,#17171F);
 }
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(140,150,190,.45) transparent}
-*::-webkit-scrollbar{width:8px;height:8px} *::-webkit-scrollbar-thumb{background:rgba(140,150,190,.4);border-radius:8px}
+[data-theme=dark][data-accent=blue],[data-theme=dark]:not([data-accent]),[data-accent=blue] .ed-dark{--accent:#3B7BFF}
+[data-theme=dark][data-accent=coral],[data-accent=coral] .ed-dark{--accent:#F05A33}
+[data-theme=dark][data-accent=emerald],[data-accent=emerald] .ed-dark{--accent:#10B981}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(140,140,170,.45) transparent}
+*::-webkit-scrollbar{width:8px;height:8px} *::-webkit-scrollbar-thumb{background:rgba(140,140,170,.4);border-radius:8px}
 html,body{margin:0;height:100%}
-body{height:100dvh;display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--bg);color:var(--text);isolation:isolate;
-  font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow:hidden;
+body{height:100dvh;display:flex;flex-direction:column;gap:0;padding:0;background:var(--bg);color:var(--text);isolation:isolate;
+  font:14.5px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;overflow:hidden;
   -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
-/* the aurora backdrop that the glass blurs */
-body::before,#lock::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
-  background:radial-gradient(38% 34% at 14% 8%,var(--aurora-a),transparent 72%),radial-gradient(34% 38% at 92% 14%,var(--aurora-b),transparent 72%),
-    radial-gradient(44% 40% at 72% 96%,var(--aurora-c),transparent 72%),radial-gradient(38% 38% at 4% 88%,var(--aurora-d),transparent 72%)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -163,8 +162,6 @@ body.dragover #viewer{outline:3px dashed var(--accent);outline-offset:-8px}
 .pill{position:absolute;z-index:20;display:flex;gap:2px;padding:4px;border-radius:999px}
 .pill button{min-width:40px;height:38px;border-radius:999px;border:none;background:transparent;font-size:18px;color:var(--text);padding:0 11px;display:inline-flex;align-items:center;justify-content:center}
 .pill button:active{background:var(--panel2)}
-#pagePill{left:12px;bottom:12px} #pagePill button{font-size:14px;font-weight:650;letter-spacing:.2px}
-#zoomPill{right:12px;bottom:12px}
 @media (min-width:761px){.pill{display:none!important}}
 
 /* floating menu on tapped content */
@@ -291,36 +288,170 @@ details.more summary{cursor:pointer;color:var(--muted);padding:8px 0;font-weight
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;padding:8px}
 body.locked{overflow:hidden}
 
-/* ---------- Phone layout: tools + tabs dock at the bottom, sidebar and panel become sheets ---------- */
+/* =====================================================================
+   Nexa layout: top bar → menu bar → tools → options → page canvas → page bar.
+   ===================================================================== */
+body.ed-dark{background:#111118}
+#appbar,#toolbar,#optbar,#pagebar{border:none;border-radius:0;box-shadow:none;background:var(--glass)}
+#appbar{order:1;height:60px;gap:4px;padding:0 10px;border-bottom:1px solid var(--line)}
+#appbar .fblock{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 4px;line-height:1.25}
+#appbar .fname{color:var(--text);font-weight:650;font-size:14.5px;padding:0;flex:none}
+.sstate{font-size:11.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sstate::before{content:"";width:7px;height:7px;border-radius:4px;background:currentColor;flex:none}
+.sstate.ok{color:var(--ok)} .sstate.warn{color:var(--warn)} .sstate.busy{color:var(--muted)}
+#btnHome{width:42px;height:42px;padding:0;border-radius:14px;background:var(--panel2)}
+.ur{display:inline-flex;background:var(--panel2);border-radius:14px}
+.ur .btn{min-width:40px;padding:0;border-radius:14px}
+.btn.primary,.btn.active{background:var(--accent);border-color:transparent;box-shadow:0 8px 18px -8px var(--glow)}
+.btn.primary:hover,.btn.active:hover{filter:brightness(1.08)}
+.split .btn:last-child{border-left:1px solid rgba(255,255,255,.35)}
+#toolbar{order:2;flex-direction:column;align-items:stretch;gap:8px;padding:6px 10px 10px;border-bottom:1px solid var(--line)}
+#nav{order:1;display:flex;gap:4px;padding:0;border:none;overflow-x:auto;scrollbar-width:none;flex:none}
+#nav::-webkit-scrollbar{display:none}
+.navbtn{flex-direction:row;height:36px;min-width:0;padding:0 13px;font-size:13.5px;font-weight:600;color:var(--muted);border-radius:12px;flex:none}
+.navbtn.active,[data-theme=light] .navbtn.active{color:var(--bg);background:var(--text);border-color:transparent;box-shadow:none}
+#tools{order:2;flex:none;gap:4px;padding:5px;border-radius:18px;background:var(--panel2)}
+.tool{height:56px;min-width:66px;font-size:11px;font-weight:600;color:var(--muted);border-radius:13px}
+.tool.active{color:#fff}
+body.panel-open #tools{display:none}
+#optbar{order:3;border-bottom:1px solid var(--line);padding:6px 14px;min-height:46px}
+#optbar:empty{display:none}
+#main{order:4;gap:0}
+#sidebar{border:none;border-radius:0;border-right:1px solid var(--line);box-shadow:none;background:var(--glass)}
+#viewer{border:none;border-radius:0;box-shadow:none;background-color:var(--canvas);background-image:radial-gradient(var(--canvas-dot) 1px,transparent 1px);background-size:16px 16px}
+[data-theme=light] #viewer{background-color:var(--canvas)}
+body:not(.ed-dark) #viewer{--canvas:#E7E8EF;--canvas-dot:#D5D6E0}
+.page .pnum{color:#A2A2B5}
+#panel{border:none;border-radius:0;border-left:1px solid var(--line);box-shadow:none}
+#pagebar{order:5;flex:none;height:58px;display:flex;align-items:center;gap:4px;padding:0 10px calc(env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#pagebar .grow{flex:1}
+#pagebar .pagenav{gap:6px;font-weight:600}
+#pagebar .pagenav input{width:46px;height:38px;border-radius:12px;font-weight:700}
+.zoomgrp{display:inline-flex;align-items:center;background:var(--panel2);border-radius:14px}
+.zoomgrp .btn{min-width:38px;padding:0 8px;border-radius:14px}
+.zoomgrp .zoomlbl{font-weight:700;color:var(--text);font-size:12.5px;min-width:56px}
+#ctx{background:#15151C;color:#fff;border:none;border-radius:16px;padding:5px;gap:2px;box-shadow:0 14px 30px -8px rgba(0,0,0,.55)}
+#ctx .btn{color:#fff;flex-direction:column;height:auto;min-width:58px;padding:7px 8px;gap:3px;font-size:11px;font-weight:600}
+#ctx .btn.danger{color:#FF7A6B}
+#ctx .btn svg.i{width:19px;height:19px}
+.page .sel-rect{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:2px}
+
+/* Home */
+body.on-home #appbar,body.on-home #toolbar,body.on-home #optbar,body.on-home #pagebar,body.on-home #sidebar,body.on-home #pages{display:none!important}
+body.on-home #viewer{background:var(--bg)}
+body.on-home #empty{display:block!important}
+#empty{position:absolute;inset:0;overflow-y:auto;padding:0;background:linear-gradient(180deg,var(--accent-soft) 0,var(--bg) 300px)}
+.home{max-width:1040px;margin:0 auto;padding:22px 20px 110px;display:flex;flex-direction:column;gap:18px}
+.hm-top{display:flex;align-items:center;gap:10px}
+.hm-top .logo{flex:none}
+.hm-brand{flex:1;display:flex;flex-direction:column;line-height:1.05}
+.hm-brand b{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.hm-brand small{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted)}
+.hm-round{width:44px;height:44px;border-radius:22px;border:none;background:var(--panel);color:var(--text);box-shadow:var(--shadow);display:grid;place-items:center}
+.hm-hello small{font-size:14px;color:var(--muted);font-weight:500}
+.hm-hello h1{margin:2px 0 0;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.8px}
+.hm-grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media (min-width:900px){.hm-grid{grid-template-columns:1.05fr 1fr;align-items:start}}
+.hm-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hm-card{background:var(--panel);border-radius:22px;box-shadow:var(--shadow)}
+.hm-open{padding:16px;display:flex;flex-direction:column;gap:12px}
+.hm-primary{height:58px;border:none;border-radius:16px;background:var(--accent);color:#fff;font-size:16.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 12px 22px -10px var(--accent);transition:transform .12s,filter .15s}
+.hm-primary:active{transform:scale(.98)} .hm-primary svg.i{stroke-width:2.4}
+.hm-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hm-chips button{height:44px;border:none;border-radius:13px;background:var(--panel2);font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}
+.hm-chips svg.i{color:var(--accent)}
+.hm-cont{padding:12px;display:flex;align-items:center;gap:12px;width:100%;border:none;text-align:left;color:var(--text)}
+.hm-thumb{width:44px;height:56px;border-radius:7px;background:#fff;border:1px solid var(--line);flex:none;object-fit:cover;display:block}
+.hm-cont .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hm-cont .k{font-size:10.5px;font-weight:800;letter-spacing:1px;color:var(--warn)}
+.hm-cont b,.hm-row b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-cont small,.hm-row small{font-size:12px;color:var(--muted)}
+.hm-go{width:44px;height:44px;border-radius:22px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.hm-sec{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;padding:0 2px}
+.hm-link{border:none;background:none;color:var(--accent);font-weight:700;font-size:13px;letter-spacing:0;text-transform:none;padding:6px 0}
+.hm-list{display:flex;flex-direction:column;gap:2px;padding:6px}
+.hm-row{display:flex;align-items:center;gap:12px;padding:7px 6px;border-radius:14px}
+.hm-row>button.open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:none;background:none;text-align:left;color:var(--text);padding:0}
+.hm-row .t{display:flex;flex-direction:column;min-width:0}
+.hm-row .hm-thumb{width:36px;height:46px}
+.hm-x{width:40px;height:40px;border:none;border-radius:20px;background:none;color:var(--muted);display:grid;place-items:center;flex:none}
+@media (hover:hover){.hm-row:hover{background:var(--panel2)}}
+.hm-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+.hm-tool{border:none;background:none;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:0;text-align:center}
+.hm-tool span{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;background:var(--tb,#EEF2FF);color:var(--tf,#2563EB);transition:transform .15s}
+.hm-tool:active span{transform:scale(.94)}
+.hm-tool svg.i{width:23px;height:23px}
+[data-hub=edit]{--tb:#E6EEFF;--tf:#2563EB} [data-hub=remove]{--tb:#FFF1DC;--tf:#B76E00} [data-hub=add]{--tb:#FCE7F3;--tf:#BE185D}
+[data-hub=convert]{--tb:#E3EEFF;--tf:#1D4ED8} [data-hub=photos]{--tb:#DFF6EE;--tf:#0E7C66} [data-hub=merge]{--tb:#F3E8FF;--tf:#7E22CE}
+[data-hub=compress]{--tb:#E0F7FA;--tf:#0B7285} [data-hub=sign]{--tb:#FFEDE7;--tf:#C2410C} [data-hub=text2pdf]{--tb:#EEF0F4;--tf:#334155}
+[data-hub=ocr]{--tb:#FFF4E6;--tf:#C2410C} [data-hub=split]{--tb:#E6EEFF;--tf:#1D4ED8} [data-hub=pics]{--tb:#DFF6EE;--tf:#0E7C66}
+[data-theme=dark] .hm-tool span{background:color-mix(in srgb,var(--tf) 22%,#1D1D26);color:color-mix(in srgb,var(--tf) 55%,#fff)}
+.hm-priv{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ok);font-size:12.5px;font-weight:600;margin:6px 0 0}
+.hm-priv svg.i{width:16px;height:16px}
+.hm-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 32px));display:flex;padding:7px;border-radius:26px;background:#15142B;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);z-index:15}
+.hm-dock button{flex:1;height:46px;border:none;border-radius:20px;background:none;color:#A9A7C4;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:13px}
+.hm-dock button span{display:none}
+.hm-dock button.on{flex:1.6;background:#fff;color:#15142B}
+.hm-dock button.on span{display:inline}
+body:not(.on-home) .hm-dock{display:none}
+.sheet-list{display:flex;flex-direction:column;gap:4px}
+.sheet-row{display:flex;align-items:center;gap:14px;padding:10px 6px;border:none;background:none;color:var(--text);text-align:left;border-radius:14px;width:100%}
+@media (hover:hover){.sheet-row:hover{background:var(--panel2)}}
+.sheet-row .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--tb,var(--accent-soft));color:var(--tf,var(--accent));flex:none}
+.sheet-row .t{flex:1;display:flex;flex-direction:column}
+.sheet-row b{font-size:15px} .sheet-row small{font-size:12.5px;color:var(--muted)}
+.sheet-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;padding:4px 0 8px}
+.scanprev{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.scanprev img{height:110px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.tiles-ic .tile{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;min-height:64px;padding:10px 12px}
+.tiles-ic .tile svg.i{width:38px;height:38px;padding:9px;border-radius:12px;background:var(--accent-soft);color:var(--accent);flex:none}
+.tiles-ic .tile span{display:flex;flex-direction:column}
+.hubcard,.tile{background:var(--panel);box-shadow:none;border-color:var(--line)}
+.recentmini{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+
+/* Notifications: one small message at the bottom, never over the top bar */
+#toasts{left:50%;right:auto;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));top:auto;width:min(440px,calc(100vw - 24px));--dy:14px}
+body.on-home #toasts{bottom:calc(84px + env(safe-area-inset-bottom))}
+.toast{background:#15151C;color:#fff;border:none;border-radius:16px;align-items:center;padding:10px 8px 10px 14px;box-shadow:0 14px 30px -8px rgba(0,0,0,.5);pointer-events:auto}
+.toast .ti{width:24px;height:24px;border-radius:8px;box-shadow:none}
+.toast .ti svg.i{width:14px;height:14px}
+.toast .tm{padding-top:0}
+.toast .tp{display:none}
+.toast .tx{color:#A9A7C4}
+.toast .ta{flex:none;border:none;background:none;color:color-mix(in srgb,var(--accent) 45%,#fff);font-weight:800;font-size:13.5px;padding:8px 10px;border-radius:10px;pointer-events:auto}
+.toast.info .ti{background:var(--accent)}
+
+@media (min-width:761px){
+  #appbar .lbl-sm{display:none}
+  #toolbar{flex-direction:row;align-items:center;gap:12px}
+  #tools{flex:1;overflow-x:auto}
+  #nav{order:0}
+}
 @media (max-width:760px){
-  body{gap:6px;padding:max(8px,env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
-  #appbar{height:54px;padding:0 6px;gap:4px;border-radius:20px}
-  #appbar .lbl,.hide-sm,#appbar .brand{display:none}
-  #appbar .lbl-sm{display:inline;font-weight:650}
-  #appbar .btn{min-width:38px;height:38px;padding:0 9px}
-  #appbar .btn.primary{padding:0 14px}
-  #main{order:2;gap:0}
-  #optbar{order:3;border-radius:16px;padding:4px 12px}
-  #toolbar{order:4;flex-direction:column;align-items:stretch;gap:4px;padding:6px;border-radius:26px}
-  #tools{flex:none}
-  #nav{justify-content:space-between;padding:4px 0 0;border-left:none;border-top:1px solid var(--line);gap:2px}
-  .navbtn{flex:1;min-width:0;height:52px;font-size:11px}
-  body.panel-open #tools,body.panel-open #optbar{display:none}
+  body{padding:0}
+  #appbar{height:58px;padding:0 8px;padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-inset-top))}
+  #appbar .lbl,.hide-sm{display:none}
+  #appbar .lbl-sm{display:inline;font-weight:700}
+  #appbar .btn.primary{padding:0 12px}
+  #appbar .split .btn:last-child{min-width:26px;padding:0 3px}
+  #toolbar{padding:4px 8px 8px;gap:6px}
+  #tools{overflow-x:auto;scrollbar-width:none}
+  #tools::-webkit-scrollbar{display:none}
+  .tool{min-width:62px;flex:1 0 auto}
   #sidebar{position:absolute;left:0;top:0;bottom:0;z-index:40;width:172px;transform:translateX(-110%);transition:transform .25s cubic-bezier(.2,.9,.3,1)}
-  #sidebar.open{transform:none}
-  #panel{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:80%;z-index:45;border-radius:var(--r4);box-shadow:var(--hi),0 -10px 40px rgba(0,0,0,.35)}
+  #sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
+  #panel{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:82%;z-index:45;border-radius:var(--r4) var(--r4) 0 0;border:none;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
   #panel.open{animation:sheetup .3s cubic-bezier(.2,.9,.3,1)}
   #panel::before{content:"";display:block;width:42px;height:5px;border-radius:5px;background:var(--line);margin:9px auto 0;flex:none}
   #panel .phead{padding-top:6px}
   #pages{padding:16px 10px;gap:16px}
-  #toasts{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 64px);width:min(94vw,440px);--dy:-14px}
+  #pagebar{height:calc(58px + env(safe-area-inset-bottom))}
   .modal-back{align-items:flex-end;padding:0}
   .modal{width:100%;border-radius:var(--r4) var(--r4) 0 0;max-height:90dvh;animation:sheetup .3s cubic-bezier(.2,.9,.3,1)}
   .modal .mf{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-  .hub h1{font-size:24px}
-  .hubgrid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .home{padding:max(18px,env(safe-area-inset-top)) 18px 110px}
 }
-@media (min-width:761px){ #sbToggle{display:none} body.sb-closed #sidebar{display:none} }
+@media (min-width:761px){ body.sb-closed #sidebar{display:none} }
 
 /* ---------- Fallbacks ---------- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -384,30 +515,43 @@ body.locked{overflow:hidden}
   <symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></symbol>
+  <symbol id="i-backarrow" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chevr" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13.5" r="3"/></symbol>
+  <symbol id="i-word" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12l1.5 5L12 13l1.5 4L15 12"/></symbol>
+  <symbol id="i-merge" viewBox="0 0 24 24"><path d="M7 4v6a5 5 0 0 0 5 5 5 5 0 0 1 5 5M17 4v6"/></symbol>
+  <symbol id="i-compress" viewBox="0 0 24 24"><path d="M8 4v5H3M16 4v5h5M8 20v-5H3M16 20v-5h5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-info2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></symbol>
+  <symbol id="i-rename" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 20h7"/></symbol>
+  <symbol id="i-header" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 6.5h10M7 17.5h10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="var(--accent)" stroke="none"/><path d="M16 12H40L50 22V52H16Z" fill="#fff" stroke="none"/><path d="M40 12V22H50Z" fill="#fff" opacity=".55" stroke="none"/><path d="M24 44V26L40 44V28" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M11 7l6 6"/></symbol>
 </svg>
 
 <header id="appbar">
-  <button class="btn" id="sbToggle" title="Pages"><svg class="i"><use href="#i-pages"/></svg></button>
-  <span class="brand">PDF Desk</span>
-  <button class="btn" id="btnOpen" title="Open PDF (Ctrl+O)"><svg class="i"><use href="#i-open"/></svg><span class="lbl">Open</span></button>
+  <button class="btn" id="btnHome" title="Back to Home" aria-label="Back to Home"><svg class="i"><use href="#i-backarrow"/></svg></button>
+  <div class="fblock"><span class="fname" id="fname"></span><span class="sstate" id="saveState"></span></div>
+  <button class="btn hide-sm" id="btnOpen" title="Open PDF (Ctrl+O)"><svg class="i"><use href="#i-open"/></svg><span class="lbl">Open</span></button>
+  <span class="ur"><button class="btn" id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg class="i"><use href="#i-undo"/></svg></button><button class="btn" id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><svg class="i"><use href="#i-redo"/></svg></button></span>
+  <button class="btn hide-sm" id="btnTheme" title="Light / Dark"></button>
   <span class="split"><button class="btn primary" id="btnSave" title="Download the PDF (Ctrl+S)" disabled><svg class="i"><use href="#i-save"/></svg><span class="lbl">Download</span><span class="lbl-sm">Save</span></button><button class="btn primary" id="btnDlMore" title="Download as PNG / JPG image…" aria-label="More download formats" disabled><svg class="i"><use href="#i-chev"/></svg></button></span>
-  <span class="fname" id="fname"></span>
-  <button class="btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled><svg class="i"><use href="#i-undo"/></svg></button>
-  <button class="btn" id="btnRedo" title="Redo (Ctrl+Y)" disabled><svg class="i"><use href="#i-redo"/></svg></button>
-  <span class="sep hide-sm"></span>
-  <button class="btn hide-sm" id="btnZoomOut" title="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
-  <span class="zoomlbl hide-sm" id="zoomLbl">100%</span>
-  <button class="btn hide-sm" id="btnZoomIn" title="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
-  <button class="btn hide-sm" id="btnFit" title="Fit width"><svg class="i"><use href="#i-fit"/></svg></button>
-  <span class="sep hide-sm"></span>
-  <span class="pagenav hide-sm"><input id="pageInput" type="text" inputmode="numeric" value="0" aria-label="Go to page"><span>/</span><span id="pageCount">0</span></span>
-  <button class="btn" id="btnTheme" title="Light / Dark"></button>
 </header>
 
 <div id="toolbar">
+<nav id="nav" aria-label="Menu">
+  <button class="btn navbtn" data-panel="file">File</button>
+  <button class="btn navbtn active" data-panel="edit">Edit</button>
+  <button class="btn navbtn" data-panel="insert">Insert</button>
+  <button class="btn navbtn" data-panel="watermark">Watermark</button>
+  <button class="btn navbtn" data-panel="pages">Pages</button>
+  <button class="btn navbtn" data-panel="convert">Convert</button>
+  <button class="btn navbtn" data-panel="more">Tools</button>
+</nav>
 <div id="tools" aria-label="Edit tools">
   <button class="btn tool active" data-tool="select"><svg class="i"><use href="#i-select"/></svg>Select</button>
   <button class="btn tool" data-tool="text"><svg class="i"><use href="#i-text"/></svg>Add text</button>
@@ -419,13 +563,6 @@ body.locked{overflow:hidden}
   <button class="btn tool" data-tool="image"><svg class="i"><use href="#i-image"/></svg>Image</button>
   <button class="btn tool" data-tool="sign"><svg class="i"><use href="#i-sign"/></svg>Sign</button>
 </div>
-<nav id="nav" aria-label="Sections">
-  <button class="btn navbtn active" data-panel="edit"><svg class="i"><use href="#i-edit"/></svg>Edit</button>
-  <button class="btn navbtn" data-panel="watermark"><svg class="i"><use href="#i-wm"/></svg>Watermark</button>
-  <button class="btn navbtn" data-panel="convert"><svg class="i"><use href="#i-export"/></svg>Convert</button>
-  <button class="btn navbtn" data-panel="pages"><svg class="i"><use href="#i-pages"/></svg>Pages</button>
-  <button class="btn navbtn" data-panel="more"><svg class="i"><use href="#i-menu"/></svg>More</button>
-</nav>
 </div>
 
 <div id="optbar"></div>
@@ -447,26 +584,51 @@ body.locked{overflow:hidden}
   <section id="viewer">
     <div id="pages"></div>
     <div id="empty">
-      <div class="hub">
-        <h1>What do you want to do?</h1>
-        <p class="sub">Everything runs on your phone/computer — files are never uploaded.</p>
-        <div class="hubgrid">
-          <button class="hubcard" data-hub="edit"><svg class="i"><use href="#i-edit"/></svg><b>Edit PDF</b><small>text, draw, sign</small></button>
-          <button class="hubcard" data-hub="remove"><svg class="i"><use href="#i-wm"/></svg><b>Remove watermark</b><small>find & delete</small></button>
-          <button class="hubcard" data-hub="add"><svg class="i"><use href="#i-drop"/></svg><b>Add watermark</b><small>text or logo</small></button>
-          <button class="hubcard" data-hub="convert"><svg class="i"><use href="#i-text"/></svg><b>PDF → Text / Word</b><small>copy everything</small></button>
-          <button class="hubcard" data-hub="text2pdf"><svg class="i"><use href="#i-blank"/></svg><b>Text → PDF</b><small>type or paste</small></button>
-          <button class="hubcard" data-hub="photos"><svg class="i"><use href="#i-image"/></svg><b>Photos → PDF</b><small>JPG, PNG</small></button>
-          <button class="hubcard" data-hub="merge"><svg class="i"><use href="#i-dup"/></svg><b>Merge PDFs</b><small>pick several</small></button>
-          <button class="hubcard" data-hub="compress"><svg class="i"><use href="#i-save"/></svg><b>Compress PDF</b><small>smaller size</small></button>
-          <button class="hubcard" data-hub="sign"><svg class="i"><use href="#i-sign"/></svg><b>Sign PDF</b><small>draw signature</small></button>
+      <div class="home">
+        <div class="hm-top">
+          <svg class="logo" width="38" height="38" aria-hidden="true"><use href="#i-logo"/></svg>
+          <div class="hm-brand"><b>nexa</b><small>PDF EDITOR</small></div>
+          <button class="hm-round" id="hmTheme" title="Light / Dark" aria-label="Light or dark"><svg class="i"><use href="#i-moon"/></svg></button>
+          <button class="hm-round" id="hmSettings" title="Settings" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
         </div>
-        <p class="sub">Or drop a PDF anywhere on this page.</p>
+        <div class="hm-hello"><small id="hmGreet">Hello</small><h1>Let's edit something</h1></div>
+        <div class="hm-grid">
+          <div class="hm-col">
+            <div class="hm-card hm-open">
+              <button class="hm-primary" id="hmOpen"><svg class="i"><use href="#i-plus"/></svg>Open a PDF</button>
+              <div class="hm-chips">
+                <button id="hmFiles"><svg class="i"><use href="#i-open"/></svg>Files</button>
+                <button id="hmScan"><svg class="i"><use href="#i-camera"/></svg>Scan</button>
+                <button id="hmPhotos"><svg class="i"><use href="#i-image"/></svg>Photos</button>
+              </div>
+            </div>
+            <div id="hmContinue"></div>
+            <div id="hmRecent"></div>
+          </div>
+          <div class="hm-col">
+            <div class="hm-sec"><span>Tools</span><button class="hm-link" id="hmAllTools">All tools</button></div>
+            <div class="hm-tools">
+              <button class="hm-tool" data-hub="edit"><span><svg class="i"><use href="#i-edit"/></svg></span>Edit PDF</button>
+              <button class="hm-tool" data-hub="remove"><span><svg class="i"><use href="#i-wm"/></svg></span>Remove mark</button>
+              <button class="hm-tool" data-hub="add"><span><svg class="i"><use href="#i-drop"/></svg></span>Add mark</button>
+              <button class="hm-tool" data-hub="convert"><span><svg class="i"><use href="#i-word"/></svg></span>To Word</button>
+              <button class="hm-tool" data-hub="photos"><span><svg class="i"><use href="#i-image"/></svg></span>Photo → PDF</button>
+              <button class="hm-tool" data-hub="merge"><span><svg class="i"><use href="#i-merge"/></svg></span>Merge</button>
+              <button class="hm-tool" data-hub="compress"><span><svg class="i"><use href="#i-compress"/></svg></span>Compress</button>
+              <button class="hm-tool" data-hub="sign"><span><svg class="i"><use href="#i-sign"/></svg></span>Sign</button>
+            </div>
+            <p class="hm-priv"><svg class="i"><use href="#i-lock"/></svg>Files stay on your device · works offline</p>
+          </div>
+        </div>
+        <nav class="hm-dock" aria-label="Home navigation">
+          <button class="on" id="hdHome"><svg class="i"><use href="#i-home"/></svg><span>Home</span></button>
+          <button id="hdFiles" aria-label="Files"><svg class="i"><use href="#i-open"/></svg><span>Files</span></button>
+          <button id="hdTools" aria-label="Tools"><svg class="i"><use href="#i-grid"/></svg><span>Tools</span></button>
+          <button id="hdSettings" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button>
+        </nav>
       </div>
     </div>
   </section>
-  <div class="pill hidden" id="pagePill"><button id="pillPage" title="Go to page">1 / 1</button></div>
-  <div class="pill hidden" id="zoomPill"><button id="pzOut" title="Zoom out">−</button><button id="pzFit" title="Fit width"><svg class="i"><use href="#i-fit"/></svg></button><button id="pzIn" title="Zoom in">+</button></div>
   </div>
   <aside id="panel">
     <div class="phead"><h2 id="panelTitle"></h2><button class="btn sm" id="panelClose" title="Close"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -474,25 +636,19 @@ body.locked{overflow:hidden}
   </aside>
 </div>
 
-<div id="lock" class="hidden" role="dialog" aria-modal="true" aria-label="App locked">
-  <div class="lockbox">
-    <svg class="i big"><use href="#i-lock"/></svg>
-    <h2>PDF Desk is locked</h2>
-    <p class="sub">Enter your PIN or password</p>
-    <input id="lockInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="PIN or password">
-    <div id="lockErr" class="lockerr" role="alert"></div>
-    <button class="btn primary big" id="lockBtn">Unlock</button>
-    <button class="linkbtn" id="lockForgot">Forgot PIN?</button>
-    <div id="lockReset" class="hidden">
-      <p class="sub">There is no way to recover a forgotten PIN. You can erase this app's data on this device (the saved file, settings and the PIN) and start fresh. PDFs you downloaded are not affected.</p>
-      <button class="btn danger big" id="lockErase">Erase everything on this device</button>
-    </div>
-  </div>
+<div id="pagebar">
+  <button class="btn" id="sbToggle" title="All pages" aria-label="All pages"><svg class="i"><use href="#i-grid"/></svg></button>
+  <button class="btn" id="btnPrev" title="Previous page" aria-label="Previous page"><svg class="i"><use href="#i-chevl"/></svg></button>
+  <span class="pagenav"><input id="pageInput" type="text" inputmode="numeric" value="0" aria-label="Go to page"><span>of</span><span id="pageCount">0</span></span>
+  <button class="btn" id="btnNext" title="Next page" aria-label="Next page"><svg class="i"><use href="#i-chevr"/></svg></button>
+  <span class="grow"></span>
+  <span class="zoomgrp"><button class="btn" id="btnZoomOut" title="Zoom out" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button><button class="btn zoomlbl" id="zoomLbl" title="Fit width">100%</button><button class="btn" id="btnZoomIn" title="Zoom in" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button></span>
 </div>
+
 <div id="lock" class="hidden" role="dialog" aria-modal="true" aria-label="App locked">
   <div class="lockbox">
     <svg class="i big"><use href="#i-lock"/></svg>
-    <h2>PDF Desk is locked</h2>
+    <h2>Nexa is locked</h2>
     <p class="sub">Enter your PIN or password</p>
     <input id="lockInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="PIN or password">
     <div id="lockErr" class="lockerr" role="alert"></div>
@@ -509,13 +665,14 @@ body.locked{overflow:hidden}
 <div id="busy" class="hidden"><div class="box"><div class="spin"></div><div id="busyText">Working…</div></div></div>
 <input type="file" id="filePdf" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" multiple hidden>
 <input type="file" id="fileMerge" accept="application/pdf,.pdf" hidden>
+<input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileImage" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="fileFont" accept=".ttf,.otf,font/ttf,font/otf" hidden>
 
 <script>
 'use strict';
 /* =====================================================================
-   PDF Desk — single-file, client-side PDF editor.
+   Nexa PDF Editor — single-file, client-side PDF editor.
    Sections: Utilities · State · History (commands) · Storage · PDF loading ·
    Rendering · Objects · Tools · Watermark · Page ops · Export · Forms · UI
    ===================================================================== */
@@ -545,24 +702,30 @@ const pdfjsReady = import('./vendor/pdfjs/pdf.module.js').then(m => {
 }).catch(e => { LIBS_OK = false; console.warn('PDF engine failed to load', e); return null; });
 
 const TOAST_ICON = { ok: 'check', warn: 'alert', error: 'xcircle', info: 'info' };
-/** Glass notification: icon, message, dismiss button and a progress bar that shows how long it stays. */
-function toast(msg, type = 'info', ms) {
+/**
+ * Notification: ONE small message at the bottom (a new one replaces the old one, so they never pile up or
+ * cover the top bar). Optional action button, e.g. { label: 'Undo', run: undo }.
+ */
+let toastTimer = null;
+function toast(msg, type = 'info', ms, action) {
   const wrap = $('#toasts');
   const kind = TOAST_ICON[type] ? type : 'info';
-  const dur = ms || Math.min(11000, (kind === 'error' ? 7000 : kind === 'warn' ? 5500 : 3800) + Math.min(4000, String(msg).length * 22));
+  const dur = ms || Math.min(9000, (kind === 'error' ? 6500 : kind === 'warn' ? 5000 : 3000) + Math.min(3500, String(msg).length * 18) + (action ? 2000 : 0));
+  for (const old of [...wrap.children]) old.remove();
+  clearTimeout(toastTimer);
   const el = document.createElement('div');
   el.className = 'toast ' + kind;
   el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-  el.style.setProperty('--dur', dur + 'ms');
-  el.innerHTML = `<span class="ti"><svg class="i"><use href="#i-${TOAST_ICON[kind]}"/></svg></span><span class="tm"></span><button class="tx" type="button" aria-label="Dismiss"><svg class="i"><use href="#i-close"/></svg></button><i class="tp"></i>`;
+  el.innerHTML = `<span class="ti"><svg class="i"><use href="#i-${TOAST_ICON[kind]}"/></svg></span><span class="tm"></span>${action ? '<button class="ta" type="button"></button>' : ''}<button class="tx" type="button" aria-label="Dismiss"><svg class="i"><use href="#i-close"/></svg></button>`;
   el.querySelector('.tm').textContent = msg;           // message is plain text, never HTML
   const close = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 230); };
   el.querySelector('.tx').onclick = close;
+  if (action) { const b = el.querySelector('.ta'); b.textContent = action.label; b.onclick = () => { close(); action.run(); }; }
   wrap.appendChild(el);
-  while (wrap.children.length > 3) wrap.firstElementChild.remove();
-  setTimeout(close, dur);
-  if (kind === 'error') console.warn('[PDF Desk]', msg);
+  toastTimer = setTimeout(close, dur);
+  if (kind === 'error') console.warn('[Nexa]', msg);
 }
+const UNDO_ACTION = { label: 'Undo', run: () => undo() };
 function fail(context, err) {
   console.error(context, err);
   const m = (err && (err.message || err.name)) || String(err);
@@ -677,7 +840,7 @@ function parseRanges(text, count) {
  * Object coordinates are in PDF points, in the page's *displayed* orientation
  * (origin top-left of the rotated page view).
  */
-const DEFAULT_SETTINGS = { remember: true, font: 'Helvetica', color: '#e53935', textColor: '#111111', width: 3, fontSize: 16, theme: 'dark' };
+const DEFAULT_SETTINGS = { remember: true, font: 'Helvetica', color: '#e53935', textColor: '#111111', width: 3, fontSize: 16, theme: 'light', accent: 'blue', editorDark: true };
 const state = {
   fileName: null, fileSize: 0, origSrc: null, readOnly: false,
   sources: new Map(),   // id -> {id,name,bytes,info:[{w,h,rot}], pdfjs, libDoc, pageCache, textCache}
@@ -734,6 +897,7 @@ const snap = () => structuredClone(state.pages);
 
 function pushCommand(label, before) {
   history.undo.push(new Command(label, before, snap()));
+  state.edits = (state.edits || 0) + 1;
   if (history.undo.length > MAX_HISTORY) { history.undo.shift(); gcSources(); }
   history.redo = [];
   onDocChanged();
@@ -749,11 +913,11 @@ function commit(label, fn) {
 function touch(p) { p.v = ++REV; }
 function undo() {
   const c = history.undo.pop(); if (!c) return;
-  c.undo(); history.redo.push(c); state.sel = null; onDocChanged(); toast('Undo: ' + c.label);
+  c.undo(); history.redo.push(c); state.sel = null; onDocChanged(); toast('Undone: ' + c.label, 'info', 2600, { label: 'Redo', run: () => redo() });
 }
 function redo() {
   const c = history.redo.pop(); if (!c) return;
-  c.redo(); history.undo.push(c); state.sel = null; onDocChanged(); toast('Redo: ' + c.label);
+  c.redo(); history.undo.push(c); state.sel = null; onDocChanged(); toast('Redone: ' + c.label, 'info', 2200);
 }
 function resetHistory() { history.undo = []; history.redo = []; }
 
@@ -778,7 +942,8 @@ function loadSettings() {
     font: typeof raw.font === 'string' ? raw.font : d.font,
     color: safeColor(raw.color, d.color), textColor: safeColor(raw.textColor, d.textColor),
     width: safeNum(raw.width, d.width, 0.5, 30), fontSize: safeNum(raw.fontSize, d.fontSize, 4, 200), remember: raw.remember !== false,
-    theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'),
+    theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : 'light',
+    accent: ACCENTS.includes(raw.accent) ? raw.accent : 'blue', editorDark: raw.editorDark !== false,
   };
   applyTheme(); initOpts();
 }
@@ -800,12 +965,19 @@ function sanitizeObj(o) {
   return out;
 }
 function saveSettings() { LS.set('settings', state.settings); }
+const ACCENTS = ['blue', 'coral', 'emerald'];
+const ACCENT_HEX = { blue: '#2563EB', coral: '#E2461F', emerald: '#058A5E' };
+/** Light/dark for the whole app, the accent colour, and the dark editor canvas (on by default). */
 function applyTheme() {
-  const t = state.settings.theme;
-  document.documentElement.dataset.theme = t;
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#e7ecfb' : '#090c15';
-  const b = document.getElementById('btnTheme');
-  if (b) { b.innerHTML = `<svg class="i"><use href="#i-${t === 'light' ? 'moon' : 'sun'}"/></svg>`; b.title = t === 'light' ? 'Switch to dark' : 'Switch to light'; }
+  const t = state.settings.theme, html = document.documentElement;
+  html.dataset.theme = t; html.dataset.accent = state.settings.accent || 'blue';
+  const edDark = !document.body.classList.contains('on-home') && (state.settings.editorDark || t === 'dark');
+  document.body.classList.toggle('ed-dark', edDark);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = edDark || t === 'dark' ? '#111118' : '#F4F5FA';
+  for (const id of ['btnTheme', 'hmTheme']) {
+    const b = document.getElementById(id);
+    if (b) { b.innerHTML = `<svg class="i"><use href="#i-${t === 'light' ? 'moon' : 'sun'}"/></svg>`; b.title = t === 'light' ? 'Switch to dark' : 'Switch to light'; }
+  }
 }
 function toggleTheme() { state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light'; applyTheme(); saveSettings(); if (state.panel === 'settings') renderPanel(); }
 
@@ -842,6 +1014,7 @@ const idbFonts = (op, val) => idbDo('fonts', op === 'all' ? 'readonly' : 'readwr
  */
 const persist = { done: new Set(), busy: false, again: false, off: false, warned: false };
 const PERSIST_LIMIT = 400 * 1048576;
+const RECENT_MAX = 8;
 async function persistSession() {
   if (!state.settings.remember || persist.off || !state.pages.length) return;
   const useEnc = lockEnabled(), key = LOCK.key;
@@ -869,18 +1042,33 @@ async function persistSession() {
       const im = state.images.get(id);
       putFiles.push(useEnc ? await sealRec(key, id, { kind: 'img', mime: im.mime }, im.bytes) : { id, kind: 'img', bytes: im.bytes, mime: im.mime });
     }
-    const sessObj = { savedAt: Date.now(), fileName: state.fileName, fileSize: state.fileSize, origSrc: state.origSrc, readOnly: state.readOnly, current: state.current, pages: structuredClone(state.pages) };
-    const sessRec = useEnc ? await sealJson(key, 'last', sessObj) : { id: 'last', ...sessObj };
+    if (!state.docId) state.docId = 'd' + uid();
+    const docId = state.docId, refs = [...srcIds, ...imgIds];
+    const thumb = await recentThumb().catch(() => '');
+    const sessObj = { savedAt: Date.now(), fileName: state.fileName, fileSize: state.fileSize, origSrc: state.origSrc, readOnly: state.readOnly, current: state.current, edits: state.edits || 0, thumb, pages: structuredClone(state.pages) };
+    const sessRec = useEnc ? await sealJson(key, docId, sessObj) : { id: docId, ...sessObj };
+    sessRec.refs = refs; sessRec.savedAt = sessObj.savedAt;          // random ids + time only: safe to keep readable for clean-up
     const db = await idb();
     await new Promise((res, rej) => {
       const tx = db.transaction(['files', 'session'], 'readwrite'), files = tx.objectStore('files'), sess = tx.objectStore('session');
-      const used = new Set([...srcIds, ...imgIds]);
       for (const r of putFiles) files.put(r);
       sess.put(sessRec);
-      files.getAllKeys().onsuccess = (e) => { for (const k of e.target.result) if (!used.has(k)) { files.delete(k); persist.done.delete(k); } };
-      tx.oncomplete = () => { for (const id of used) persist.done.add(id); res(); };
+      sess.getAll().onsuccess = (e) => {
+        // keep the most recent RECENT_MAX documents, then drop stored files no kept document uses
+        const all = e.target.result.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+        const keep = all.slice(0, RECENT_MAX), used = new Set(refs); let unknown = false;
+        for (const r of all.slice(RECENT_MAX)) if (r.id !== docId) sess.delete(r.id);
+        for (const r of keep) {
+          if (Array.isArray(r.refs)) r.refs.forEach(x => used.add(x));
+          else if (Array.isArray(r.pages)) r.pages.forEach(pg => { used.add(pg.src); (pg.objects || []).forEach(o => o.imageId && used.add(o.imageId)); });
+          else unknown = true;                                       // old encrypted record: keep every file to be safe
+        }
+        if (!unknown) files.getAllKeys().onsuccess = (ev) => { for (const k of ev.target.result) if (!used.has(k)) { files.delete(k); persist.done.delete(k); } };
+      };
+      tx.oncomplete = () => { for (const id of refs) persist.done.add(id); res(); };
       tx.onerror = tx.onabort = () => rej(tx.error || new Error('Storage error'));
     });
+    persist.savedAt = Date.now(); updateSaveState();
     if (!persist.asked && navigator.storage && navigator.storage.persist) { persist.asked = true; navigator.storage.persist().catch(() => { }); }
   } catch (e) {
     persist.off = true;
@@ -890,6 +1078,56 @@ async function persistSession() {
     persist.busy = false;
     if (persist.again) { persist.again = false; persistSession(); }
   }
+}
+/** Small JPEG of the first page for the Home screen's recent list (kept with the document, on this device only). */
+const thumbCache = { key: '', url: '' };
+async function recentThumb() {
+  const p = state.pages[0]; if (!p) return '';
+  const { R, w, h } = pview(p), key = `${p.src}|${p.idx}|${R}|${p.v}`;
+  if (thumbCache.key === key) return thumbCache.url;
+  const pg = await getPdfPage(p.src, p.idx), k = 120 / w;
+  const c = document.createElement('canvas'); c.width = 120; c.height = Math.round(h * k);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  await pg.render({ canvasContext: ctx, viewport: pg.getViewport({ scale: k, rotation: R }) }).promise;
+  ctx.setTransform(k, 0, 0, k, 0, 0); drawObjects(ctx, p, { preview: false });
+  const url = c.toDataURL('image/jpeg', 0.7); c.width = c.height = 0;
+  Object.assign(thumbCache, { key, url });
+  return url;
+}
+/** Documents kept on this device, newest first: [{id, name, pages, savedAt, thumb, edits}] (locked + no key: none). */
+async function listRecent() {
+  if (!state.settings.remember) return [];
+  let recs; try { recs = await idbDo('session', 'readonly', st => st.getAll()); } catch (e) { return []; }
+  const out = [];
+  for (const r of recs || []) {
+    let d = r;
+    if (r.enc) { if (!LOCK.key) continue; try { d = await openJson(LOCK.key, r); } catch (e) { continue; } }
+    if (!Array.isArray(d.pages) || !d.pages.length) continue;
+    const thumb = typeof d.thumb === 'string' && d.thumb.startsWith('data:image/jpeg;base64,') ? d.thumb : '';
+    out.push({ id: r.id, name: String(d.fileName || 'document.pdf'), pages: d.pages.length, savedAt: +d.savedAt || +r.savedAt || 0, thumb, edits: safeNum(d.edits, 0, 0, 1e6) });
+  }
+  return out.sort((a, b) => b.savedAt - a.savedAt);
+}
+/** Forget ONE kept document (and the stored files only it used). */
+async function forgetDoc(id) {
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(['files', 'session'], 'readwrite'), files = tx.objectStore('files'), sess = tx.objectStore('session');
+      sess.delete(id);
+      sess.getAll().onsuccess = (e) => {
+        const used = new Set(); let unknown = false;
+        for (const r of e.target.result) {
+          if (r.id === id) continue;
+          if (Array.isArray(r.refs)) r.refs.forEach(x => used.add(x));
+          else if (Array.isArray(r.pages)) r.pages.forEach(pg => { used.add(pg.src); (pg.objects || []).forEach(o => o.imageId && used.add(o.imageId)); });
+          else unknown = true;
+        }
+        if (!unknown) files.getAllKeys().onsuccess = (ev) => { for (const k of ev.target.result) if (!used.has(k)) { files.delete(k); persist.done.delete(k); } };
+      };
+      tx.oncomplete = res; tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+  } catch (e) { console.warn('forget', e); }
 }
 async function forgetSession() {
   persist.done.clear();
@@ -1080,18 +1318,20 @@ async function loadPdfFile(file, { forMerge = false } = {}) {
 
 async function openMainFile(file) {
   if (isLocked()) return;
-  if (isLocked()) return;
-  if (history.undo.length && !await confirmBox('Open another PDF?', 'Unsaved edits to the current document will be lost.', 'Open')) return;
+  const kept = state.settings.remember && !persist.off;     // the current document stays in Recent files
+  if (history.undo.length && !kept && !await confirmBox('Open another PDF?', 'Unsaved edits to the current document will be lost.', 'Open')) return;
+  await flushSession();
   const prevSources = [...state.sources.values()];
   const src = await loadPdfFile(file);
   if (!src) return;
   for (const s of prevSources) { try { s.pdfjs && s.pdfjs.destroy(); } catch (e) { /* ignore */ } state.sources.delete(s.id); }
   state.fileName = file.name; state.fileSize = file.size; state.origSrc = src.id;
+  state.docId = 'd' + uid(); state.edits = 0; persist.off = false; persist.savedAt = 0;
   state.pages = pageModelsFor(src, src.info.map((_, i) => i));
   state.sel = null; state.checked.clear(); state.current = 0;
   resetHistory();
-  $('#pages').innerHTML = ''; $('#thumbs').innerHTML = '';
-  pageEls.clear(); thumbEls.clear();
+  resetView();
+  showEditor();
   fitWidth(true);
   onDocChanged();
   toast(`Opened ${file.name} — ${state.pages.length} page${state.pages.length > 1 ? 's' : ''}${state.readOnly ? ' (view only)' : ''}`, 'ok');
@@ -1101,27 +1341,34 @@ async function openMainFile(file) {
 }
 
 /* ---- Continue where I left off ---- */
-async function resumeLastSession() {
-  if (!state.settings.remember || state.pages.length) return false;
+async function openSavedDoc(docId) {
+  if (state.docId === docId && state.pages.length) { showEditor(); return true; }
   let rec;
-  try { rec = await idbDo('session', 'readonly', st => st.get('last')); } catch (e) { return false; }
-  if (!rec) return false;
-  if (rec.enc && !LOCK.key) { if (!lockEnabled()) await forgetSession(); return false; }   // encrypted but no key: wait for unlock
-  busy(true, 'Opening your last file…');
+  try { rec = await idbDo('session', 'readonly', st => st.get(docId)); } catch (e) { return false; }
+  if (!rec) { toast('That file is no longer kept on this device.', 'warn'); renderHome(); return false; }
+  if (rec.enc && !LOCK.key) return false;
+  await flushSession();
+  busy(true, 'Opening…');
+  const prev = { sources: [...state.sources.values()], pages: state.pages, docId: state.docId };
   try {
-    if (rec.enc) rec = { id: 'last', ...(await openJson(LOCK.key, rec)) };
+    if (rec.enc) rec = { id: docId, ...(await openJson(LOCK.key, rec)) };
     if (!Array.isArray(rec.pages) || !rec.pages.length) return false;
     const need = new Set(rec.pages.map(p => p.src));
     const imgNeed = new Set();
     for (const p of rec.pages) for (const o of p.objects || []) if (o.imageId) imgNeed.add(o.imageId);
     const files = await idbDo('files', 'readonly', st => st.getAll());
     const byId = new Map(files.map(f => [f.id, f]));
+    const loaded = new Map();
     for (const id of need) {
       const raw = byId.get(id); if (!raw) throw new Error('A saved part of the file is missing');
       const f = raw.enc ? await openRec(LOCK.key, raw) : raw;
       if (!f.bytes) throw new Error('A saved part of the file is missing');
-      state.sources.set(id, { id, name: f.name, bytes: f.bytes, info: f.info, pdfjs: null, libDoc: null, pageCache: new Map(), textCache: new Map() });
+      loaded.set(id, { id, name: f.name, bytes: f.bytes, info: f.info, pdfjs: null, libDoc: null, pageCache: new Map(), textCache: new Map() });
     }
+    for (const s0 of prev.sources) { try { s0.pdfjs && s0.pdfjs.destroy(); } catch (e) { /* ignore */ } }
+    state.sources.clear();
+    for (const [id, v] of loaded) state.sources.set(id, v);
+    resetView();
     for (const id of imgNeed) {
       const raw = byId.get(id); if (!raw) continue;
       const f = raw.enc ? await openRec(LOCK.key, raw) : raw;
@@ -1130,37 +1377,45 @@ async function resumeLastSession() {
     }
     state.fileName = rec.fileName; state.fileSize = rec.fileSize; state.readOnly = !!rec.readOnly;
     state.origSrc = need.has(rec.origSrc) ? rec.origSrc : rec.pages[0].src;
-    state.pages = rec.pages;
+    state.pages = rec.pages; state.docId = docId; state.edits = safeNum(rec.edits, 0, 0, 1e6);
     state.sel = null; state.checked.clear(); state.current = clamp(rec.current || 0, 0, rec.pages.length - 1);
-    resetHistory();
-    persist.done = new Set([...need, ...imgNeed]);
+    resetHistory(); persist.off = false; persist.savedAt = +rec.savedAt || Date.now();
+    showEditor();
     fitWidth(true);
     onDocChanged();
     setTimeout(() => goToPage(state.current), 150);
-    toast(`Welcome back — "${rec.fileName}" is open again (${rec.pages.length} page${rec.pages.length > 1 ? 's' : ''}). Use More → Close file to start fresh.`, 'ok', 8000);
     return true;
   } catch (e) {
     console.warn('resume', e);
-    state.sources.clear(); state.pages = [];
-    await forgetSession();
-    toast('Could not reopen your last file (' + (e.message || e) + '). Please open it again.', 'warn', 8000);
+    if (!prev.pages.length) { state.sources.clear(); state.pages = []; state.docId = null; }
+    toast('Could not reopen this file (' + (e.message || e) + '). Please open it again from your phone.', 'warn', 8000);
+    await forgetDoc(docId); renderHome();
     return false;
   } finally { busy(false); }
 }
-async function closeDocument() {
-  if (!state.pages.length) return;
-  if (!await confirmBox('Close this file?', `"${state.fileName}" will be closed and forgotten from this device. Download it first if you need the edits.`, 'Close file', true)) return;
-  for (const s of state.sources.values()) { try { s.pdfjs && s.pdfjs.destroy(); } catch (e) { /* ignore */ } }
-  state.sources.clear(); state.images.clear(); state.pages = [];
-  state.fileName = null; state.fileSize = 0; state.origSrc = null; state.readOnly = false; state.sel = null; state.checked.clear(); state.current = 0;
-  resetHistory(); scanCache.clear();
-  pageIO.disconnect(); thumbIO.disconnect(); visible.clear();
+/** Write any pending edits now (before switching documents or going Home). */
+async function flushSession() { if (state.pages.length) { await persistSession(); while (persist.busy) await new Promise(r => setTimeout(r, 60)); } }
+function resetView() {
+  scanCache.clear(); pageIO.disconnect(); thumbIO.disconnect(); visible.clear();
   $('#pages').innerHTML = ''; $('#thumbs').innerHTML = ''; pageEls.clear(); thumbEls.clear();
-  LS.del('session');
-  await forgetSession();
+}
+function unloadDocument() {
+  for (const s of state.sources.values()) { try { s.pdfjs && s.pdfjs.destroy(); } catch (e) { /* ignore */ } }
+  state.sources.clear(); state.images.clear(); state.pages = []; state.docId = null; state.edits = 0;
+  state.fileName = null; state.fileSize = 0; state.origSrc = null; state.readOnly = false; state.sel = null; state.checked.clear(); state.current = 0;
+  resetHistory(); resetView();
   if (state.panel) openPanel('edit');
   onDocChanged();
+}
+async function closeDocument() {
+  if (!state.pages.length) return;
+  if (!await confirmBox('Close this file?', `"${state.fileName}" will be closed and removed from Recent files on this device. Download it first if you need the edits.`, 'Close file', true)) return;
+  const id = state.docId;
+  unloadDocument();
+  LS.del('session');
+  if (id) await forgetDoc(id);
   toast('File closed.', 'ok');
+  showHome();
 }
 
 async function offerRestore(src) {
@@ -1365,11 +1620,11 @@ function goToPage(i) {
   setCurrent(i);
 }
 function setCurrent(i) {
-  if (state.current === i && $('#pageInput').value == i + 1 && $('#pillPage').textContent === `${i + 1} / ${state.pages.length}`) return;
+  if (state.current === i && $('#pageInput').value == i + 1) return;
   const prev = state.pages[state.current];
   state.current = i;
   $('#pageInput').value = state.pages.length ? i + 1 : 0;
-  if ($('#pillPage')) $('#pillPage').textContent = state.pages.length ? `${i + 1} / ${state.pages.length}` : '';
+  $('#btnPrev').disabled = i <= 0; $('#btnNext').disabled = i >= state.pages.length - 1;
   if (prev && thumbEls.get(prev.id)) thumbEls.get(prev.id).el.classList.remove('current');
   const cur = state.pages[i];
   const te = cur && thumbEls.get(cur.id);
@@ -2024,7 +2279,8 @@ async function textDialog(init, title) {
   });
 }
 async function addTextAt(p, x, y) {
-  const res = await textDialog({}, 'Add text');
+  const pre = state.opts.text.preset; delete state.opts.text.preset;
+  const res = await textDialog(pre ? { text: pre } : {}, 'Add text');
   if (!res) return;
   Object.assign(state.opts.text, { font: res.font, size: res.size, color: res.color, bold: res.bold, italic: res.italic, opacity: res.opacity });
   const obj = { id: newId(), type: 'text', rot: 0, ...res, x, y: Math.max(0, y - res.size * 0.6) };
@@ -3034,7 +3290,7 @@ async function buildPdf(pms) {
       await drawPdfObjects(doc, pg, pm, R, cache, k + 1);
     }
   }
-  doc.setProducer('PDF Desk (pdf-lib, in-browser)');
+  doc.setProducer('Nexa PDF Editor (pdf-lib, in-browser)');
   doc.setModificationDate(new Date());
   if (state.stripMeta) stripMetadata(doc);
   busyText('Saving PDF…'); await yieldUI();
@@ -3993,6 +4249,8 @@ async function textToPdfDialog(initial) {
 function panelMore(b) {
   b.innerHTML = `<button class="btn primary big" id="mrSave"><svg class="i"><use href="#i-save"/></svg>Download PDF</button>
   <div class="grid2">
+    <button class="tile" id="mrHF" ${state.pages.length ? '' : 'disabled'}><b>Header / footer</b><small>text on every page</small></button>
+    <button class="tile" id="mrAll"><b>All tools</b><small>convert, scan, merge…</small></button>
     <button class="tile" data-open="find"><b>Find text</b><small>search & highlight</small></button>
     <button class="tile" data-open="forms"><b>Fill form</b><small>form fields</small></button>
     <button class="tile" data-open="export"><b>Save options</b><small>images, compress, privacy</small></button>
@@ -4004,8 +4262,10 @@ function panelMore(b) {
     <button class="tile" id="mrClose" ${state.pages.length ? '' : 'disabled'}><b>Close file</b><small>forget it from this phone</small></button>
     <button class="tile" id="mrTheme"><b>${state.settings.theme === 'light' ? 'Dark mode' : 'Light mode'}</b><small>change look</small></button>
   </div>
-  <div class="note">Tip: in <b>Edit</b>, tap any text, picture or line of the PDF to edit, delete or save it. To open a file from Google Drive, tap <b>Open</b> and choose Drive in your phone's file picker.</div>`;
+  <div class="note">Tip: in <b>Edit</b>, tap any text, picture or line of the PDF to edit, delete or save it. To open a file from Google Drive, use <b>File → Open</b> and choose Drive in your phone's file picker.</div>`;
   $('#mrSave', b).onclick = downloadPdf;
+  $('#mrHF', b).onclick = headerFooterDialog;
+  $('#mrAll', b).onclick = () => { openPanel('edit'); toolsSheet(); };
   $('#mrTheme', b).onclick = toggleTheme;
   $('#mrClose', b).onclick = closeDocument;
   $('#mrShare', b).onclick = sharePdf;
@@ -4024,15 +4284,14 @@ function runAfterOpen() {
   else if (a === 'convert') openPanel('convert');
   else if (a === 'compress') compressPdf('medium');
   else if (a === 'sign') placeSignature();
-}
-function wireHub() {
-  $$('#empty [data-hub]').forEach(x => x.onclick = () => {
-    const a = x.dataset.hub;
-    if (a === 'text2pdf') return textToPdfDialog('');
-    if (a === 'photos') return pickAndOpen('image/png,image/jpeg,image/webp');
-    if (a === 'merge') return pickAndOpen('application/pdf,.pdf');
-    pickAndOpen('application/pdf,.pdf', a === 'edit' ? null : a);
-  });
+  else if (a === 'totext') { openPanel('convert'); $('#cvTxt') && $('#cvTxt').click(); }
+  else if (a === 'ocr') { openPanel('convert'); $('#cvOcr') && $('#cvOcr').click(); }
+  else if (a === 'tojpg') exportImages('jpg', 2, '');
+  else if (a === 'pics') extractImages();
+  else if (a === 'pagespanel') openPanel('pages');
+  else if (a === 'headfoot') headerFooterDialog();
+  else if (a === 'forms') openPanel('forms');
+  else if (a === 'find') openPanel('find');
 }
 
 /* ================= Tap any content in the PDF: edit / delete / save ================= */
@@ -4130,23 +4389,23 @@ async function contentMenuAt(p, x, y, cx, cy) {
 async function deleteTextItem(p, it) {
   const b = it.box;
   const st = await runWatermark([p], 'Delete text', { mode: 'region', textOnly: true, viewRect: { x: b.x - 1, y: b.y - 1, w: b.w + 2, h: b.h + 2 } });
-  if (st && st.applied) { toast('Text deleted ✓  (Undo to bring it back)', 'ok'); return; }
+  if (st && st.applied) { toast('Text deleted', 'ok', 0, UNDO_ACTION); return; }
   if (!st) return;
   try {
     const bg = await sampleBorderColor(p, b);
     commit('Cover text', () => { p.objects.push({ id: newId(), type: 'whiteout', x: b.x - 1, y: b.y - 1, w: b.w + 2, h: b.h + 2, color: bg }); touch(p); });
-    toast('Text hidden with a patch (this page has no deletable text).', 'info');
+    toast('Text hidden with a patch (this page has no deletable text).', 'info', 0, UNDO_ACTION);
   } catch (e) { fail('Delete failed', e); }
 }
 async function deleteEntry(p, e) {
   const st = await runWatermark([p], 'Delete item', { mode: 'drop', paths: true, drops: new Set([e.ctx + ':' + e.s]) });
-  if (st && st.applied) toast('Deleted ✓  (Undo to bring it back)', 'ok');
+  if (st && st.applied) toast('Deleted', 'ok', 0, UNDO_ACTION);
   else if (st) {
     const b = e.vb;
     try {
       const bg = await sampleBorderColor(p, b);
       commit('Cover item', () => { p.objects.push({ id: newId(), type: 'whiteout', x: b.x, y: b.y, w: b.w, h: b.h, color: bg }); touch(p); });
-      toast('Could not remove it from the file, so it was covered.', 'info');
+      toast('Could not remove it from the file, so it was covered.', 'info', 0, UNDO_ACTION);
     } catch (err) { fail('Delete failed', err); }
   }
 }
@@ -4308,7 +4567,8 @@ async function tryUnlock() {
     return;
   }
   LS.del('lockTries'); LOCK.key = key; hideLock();
-  if (!state.pages.length) await resumeLastSession(); else persistSession();
+  if (state.pages.length) persistSession();
+  renderHome();
 }
 async function eraseEverything() {
   try { (await idb()).close(); } catch (e) { /* ignore */ } _db = null;
@@ -4392,7 +4652,7 @@ function renderLockSettings(box) {
 }
 
 /* ====================== Offline status & Share (Google Drive via the phone's share sheet) ====================== */
-const OFFLINE_CACHE = 'pdfdesk-v8';   // keep in sync with sw.js
+const OFFLINE_CACHE = 'nexa-v1';   // keep in sync with sw.js
 const OCR_FILES = ['vendor/tesseract/tesseract.min.js', 'vendor/tesseract/worker.min.js', 'vendor/tesseract/tesseract-core-simd-lstm.wasm.js', 'vendor/tesseract/tesseract-core-lstm.wasm.js', 'vendor/tesseract/lang/eng.traineddata.gz', 'vendor/tesseract/lang/hin.traineddata.gz'];
 const CORE_FILES = ['vendor/pdf-lib.min.js', 'vendor/fontkit.umd.min.js', 'vendor/pdfjs/pdf.module.js', 'vendor/pdfjs/pdf.worker.module.js', 'vendor/jszip.min.js', 'vendor/runtime.js', 'vendor/fonts/NotoSans-Regular.ttf', 'vendor/fonts/NotoSans-Bold.ttf', 'vendor/fonts/NotoSansDevanagari-Regular.ttf', 'vendor/fonts/NotoSansDevanagari-Bold.ttf', 'vendor/fonts/NotoSansMath-Regular.ttf', 'vendor/fonts/NotoSansSymbols2-Regular.ttf'];
 
@@ -4500,20 +4760,217 @@ function onDocChanged() {
 }
 function updateChrome() {
   const has = state.pages.length > 0;
-  $('#empty').classList.toggle('hidden', has);
+  if (!has && !document.body.classList.contains('on-home')) showHome();
+  $('#empty').classList.toggle('hidden', has && !document.body.classList.contains('on-home'));
   $('#btnSave').disabled = !has; $('#btnDlMore').disabled = !has;
   $('#btnUndo').disabled = !history.undo.length;
   $('#btnRedo').disabled = !history.redo.length;
   $('#btnUndo').title = history.undo.length ? `Undo: ${history.undo[history.undo.length - 1].label} (Ctrl+Z)` : 'Undo';
   $('#btnRedo').title = history.redo.length ? `Redo: ${history.redo[history.redo.length - 1].label} (Ctrl+Y)` : 'Redo';
-  $('#pagePill').classList.toggle('hidden', !has); $('#zoomPill').classList.toggle('hidden', !has);
-  $('#pillPage').textContent = has ? `${state.current + 1} / ${state.pages.length}` : '';
+  $('#btnPrev').disabled = !has || state.current <= 0; $('#btnNext').disabled = !has || state.current >= state.pages.length - 1;
+  updateSaveState();
   $('#fname').textContent = has ? state.fileName + (state.readOnly ? ' (view only)' : '') : '';
   $('#pageCount').textContent = state.pages.length;
   $('#pageInput').value = has ? state.current + 1 : 0;
   const n = state.checked.size;
   $('#sbInfo').textContent = has ? (n ? `${n} selected — actions apply to them` : `${state.pages.length} pages · actions apply to current`) : 'No document';
-  document.title = has ? `${state.fileName} — PDF Desk` : 'PDF Desk';
+  document.title = has && !document.body.classList.contains('on-home') ? `${state.fileName} — Nexa PDF Editor` : 'Nexa PDF Editor';
+}
+/** "Saved on this device · 4 edits" under the file name. */
+function updateSaveState() {
+  const el = $('#saveState'); if (!el || !state.pages.length) return;
+  const n = state.edits || 0, ed = n ? ` · ${n} edit${n > 1 ? 's' : ''}` : '';
+  let txt, cls;
+  if (state.readOnly) { txt = 'View only'; cls = 'warn'; }
+  else if (!state.settings.remember) { txt = 'Not kept on device' + ed; cls = 'warn'; }
+  else if (persist.off) { txt = 'Too big to keep — download it' + ed; cls = 'warn'; }
+  else if (lockEnabled() && !LOCK.key) { txt = 'Locked'; cls = 'warn'; }
+  else if (persist.busy) { txt = 'Saving…' + ed; cls = 'busy'; }
+  else if (persist.savedAt) { txt = 'Saved' + ed; cls = 'ok'; }
+  else { txt = n ? 'Saving…' + ed : 'Opened'; cls = 'busy'; }
+  el.textContent = txt; el.className = 'sstate ' + cls;
+}
+
+/* ================================ Home ================================ */
+function showHome() {
+  hideCtx();
+  if (state.panel) openPanel(state.panel);
+  $('#sidebar').classList.remove('open');
+  document.body.classList.add('on-home');
+  $('#empty').classList.remove('hidden');
+  applyTheme(); updateChrome();
+  if (state.pages.length) flushSession().then(renderHome); else renderHome();
+}
+function showEditor() {
+  if (!document.body.classList.contains('on-home')) return;
+  document.body.classList.remove('on-home');
+  $('#empty').classList.add('hidden');
+  applyTheme(); updateChrome();
+  requestAnimationFrame(() => { redrawOverlays(); goToPage(state.current); });
+}
+const timeAgo = (t) => {
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago'; if (s < 172800) return 'yesterday';
+  return new Date(t).toLocaleDateString();
+};
+let homeRecent = [];
+async function renderHome() {
+  const h = new Date().getHours();
+  $('#hmGreet').textContent = h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  homeRecent = await listRecent();
+  // the open document may not be written yet: show it first anyway
+  if (state.pages.length && state.docId && !homeRecent.some(r => r.id === state.docId)) homeRecent.unshift({ id: state.docId, name: state.fileName, pages: state.pages.length, savedAt: Date.now(), thumb: thumbCache.url, edits: state.edits || 0 });
+  const th = (r) => r.thumb ? `<img class="hm-thumb" src="${r.thumb}" alt="">` : `<span class="hm-thumb"></span>`;
+  const first = homeRecent[0];
+  $('#hmContinue').innerHTML = first ? `<button class="hm-card hm-cont" data-doc="${esc(first.id)}">${th(first)}<span class="t"><span class="k">CONTINUE EDITING</span><b>${esc(first.name)}</b><small>${first.pages} page${first.pages > 1 ? 's' : ''}${first.edits ? ` · ${first.edits} edit${first.edits > 1 ? 's' : ''}` : ''} · ${timeAgo(first.savedAt)}</small></span><span class="hm-go"><svg class="i"><use href="#i-chevr"/></svg></span></button>` : '';
+  const rest = homeRecent.slice(1, 5);
+  $('#hmRecent').innerHTML = rest.length ? `<div class="hm-sec"><span>Recent</span>${homeRecent.length > 5 ? '<button class="hm-link" id="hmSeeAll">See all</button>' : ''}</div><div class="hm-card hm-list">${rest.map(r => recentRow(r)).join('')}</div>` : '';
+  if (lockEnabled() && !LOCK.key) $('#hmRecent').innerHTML = '';
+  const sa = $('#hmSeeAll'); if (sa) sa.onclick = filesSheet;
+}
+function recentRow(r) {
+  const th = r.thumb ? `<img class="hm-thumb" src="${r.thumb}" alt="">` : `<span class="hm-thumb"></span>`;
+  return `<div class="hm-row"><button class="open" data-doc="${esc(r.id)}">${th}<span class="t"><b>${esc(r.name)}</b><small>${r.pages} page${r.pages > 1 ? 's' : ''} · ${timeAgo(r.savedAt)}</small></span></button><button class="hm-x" data-forget="${esc(r.id)}" title="Remove from this device" aria-label="Remove ${esc(r.name)} from recent files"><svg class="i"><use href="#i-close"/></svg></button></div>`;
+}
+async function forgetFromHome(id) {
+  const r = homeRecent.find(x => x.id === id);
+  if (!await confirmBox('Remove from Recent?', `"${r ? r.name : 'This file'}" and its edits will be removed from this device. Files you downloaded are not affected.`, 'Remove', true)) return false;
+  if (state.docId === id) unloadDocument();
+  await forgetDoc(id); await renderHome();
+  toast('Removed from this device.', 'ok');
+  return true;
+}
+/* Sheets used by Home (they are bottom sheets on phones) */
+function sheetRow(id, icon, title, sub, hub) { return `<button class="sheet-row" data-act="${id}" ${hub ? `data-hub="${hub}"` : ''}><span class="ic"><svg class="i"><use href="#i-${icon}"/></svg></span><span class="t"><b>${title}</b><small>${sub}</small></span><svg class="i" style="color:var(--muted)"><use href="#i-chevr"/></svg></button>`; }
+async function openSheet() {
+  const res = await modal({
+    title: 'Open a PDF',
+    body: `<p class="sub2">Pick where your file is</p><div class="sheet-list">
+      ${sheetRow('files', 'open', 'Phone storage / Drive', 'Downloads, WhatsApp, Documents, Google Drive', 'edit')}
+      ${sheetRow('scan', 'camera', 'Scan with camera', 'Turn paper pages into a PDF', 'remove')}
+      ${sheetRow('photos', 'image', 'Photos to PDF', 'Choose pictures from the gallery', 'photos')}
+      ${sheetRow('text', 'text', 'Type text to PDF', 'Write or paste text (Hindi works)', 'text2pdf')}
+      ${sheetRow('merge', 'merge', 'Merge several PDFs', 'Pick 2 or more files to join', 'merge')}</div>
+      ${homeRecent.length ? `<h3 class="psec" style="margin:14px 0 6px;font-size:11.5px;letter-spacing:.9px;color:var(--muted)">RECENT FILES</h3><div class="recentmini">${homeRecent.slice(0, 3).map(r => recentRow(r)).join('')}</div>` : ''}
+      <p class="hm-priv"><svg class="i"><use href="#i-lock"/></svg>Files stay on your device · works offline</p>`,
+    buttons: [{ label: 'Close', value: null }],
+    onOpen: (root) => {
+      root.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-act],[data-doc],[data-forget]'); if (!a) return;
+        root.querySelector('.mf .btn').click();
+        setTimeout(() => {
+          if (a.dataset.doc) openSavedDoc(a.dataset.doc);
+          else if (a.dataset.forget) forgetFromHome(a.dataset.forget);
+          else hubAction(a.dataset.act);
+        }, 60);
+      });
+    }
+  });
+  return res;
+}
+async function filesSheet() {
+  homeRecent = await listRecent();
+  await modal({
+    title: 'Files on this device',
+    body: homeRecent.length ? `<p class="sub2">Your last ${RECENT_MAX} files are kept here with their edits (only on this device).</p><div class="recentmini">${homeRecent.map(r => recentRow(r)).join('')}</div>`
+      : `<div class="note">No files yet. Open a PDF and it will appear here.${state.settings.remember ? '' : ' (Keeping files is turned off in Settings → Save options.)'}</div>`,
+    buttons: [{ label: 'Open a PDF', value: 'open' }, { label: 'Close', value: null, primary: true }],
+    onOpen: (root) => root.addEventListener('click', async (e) => {
+      const d = e.target.closest('[data-doc]'), f = e.target.closest('[data-forget]');
+      if (d) { root.querySelector('.mf .btn:last-child').click(); setTimeout(() => openSavedDoc(d.dataset.doc), 60); }
+      else if (f && await forgetFromHome(f.dataset.forget)) f.closest('.hm-row').remove();
+    })
+  }).then(v => { if (v === 'open') hubAction('files'); });
+}
+const ALL_TOOLS = [
+  ['edit', 'edit', 'Edit PDF'], ['remove', 'wm', 'Remove mark'], ['add', 'drop', 'Add mark'], ['convert', 'word', 'PDF → Word'],
+  ['totext', 'text', 'PDF → Text'], ['ocr', 'find', 'Scan / OCR'], ['tojpg', 'export', 'PDF → JPG'], ['pics', 'image', 'Extract pictures'],
+  ['photos', 'image', 'Photo → PDF'], ['scan', 'camera', 'Scan pages'], ['text2pdf', 'text', 'Text → PDF'], ['merge', 'merge', 'Merge'],
+  ['split', 'pages', 'Split'], ['compress', 'compress', 'Compress'], ['sign', 'sign', 'Sign'], ['numbers', 'header', 'Page numbers'],
+  ['headfoot', 'header', 'Header / footer'], ['forms', 'form', 'Fill form'], ['find', 'find', 'Find text'], ['rotate', 'rotr', 'Rotate pages'],
+];
+async function toolsSheet() {
+  await modal({
+    title: 'All tools',
+    body: `<p class="sub2">Pick a tool — Nexa asks for the file when needed.</p><div class="sheet-tools">${ALL_TOOLS.map(([a, ic, t]) => `<button class="hm-tool" data-tl="${a}" data-hub="${a}"><span><svg class="i"><use href="#i-${ic}"/></svg></span>${t}</button>`).join('')}</div>`,
+    buttons: [{ label: 'Close', value: null, primary: true }],
+    onOpen: (root) => root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tl]'); if (!b) return;
+      root.querySelector('.mf .btn').click(); setTimeout(() => hubAction(b.dataset.tl), 60);
+    })
+  });
+}
+/** Home / tool action. Actions that need a document ask for one first (or use the open one). */
+function hubAction(a) {
+  const pdf = 'application/pdf,.pdf', imgs = 'image/png,image/jpeg,image/webp';
+  if (a === 'files') return pickAndOpen(pdf + ',' + imgs);
+  if (a === 'scan') return scanToPdf();
+  if (a === 'photos') return pickAndOpen(imgs);
+  if (a === 'text' || a === 'text2pdf') return textToPdfDialog('');
+  if (a === 'merge') return pickAndOpen(pdf);
+  const needs = { edit: null, remove: 'remove', add: 'add', convert: 'convert', totext: 'totext', ocr: 'ocr', tojpg: 'tojpg', pics: 'pics', split: 'pagespanel', compress: 'compress', sign: 'sign', numbers: 'pagespanel', headfoot: 'headfoot', forms: 'forms', find: 'find', rotate: 'pagespanel' };
+  if (!(a in needs)) return;
+  if (state.pages.length) { showEditor(); state.afterOpen = needs[a]; runAfterOpen(); }
+  else pickAndOpen(pdf, needs[a]);
+}
+/* Scan with camera: take one or more photos, optional "clean document" look, then make a PDF. */
+async function scanToPdf() {
+  const shots = [];
+  const take = () => new Promise((res) => {
+    const i = $('#fileCamera'); i.value = '';
+    i.onchange = () => res(i.files && i.files[0] ? i.files[0] : null);
+    i.click();
+  });
+  for (;;) {
+    const f = await take(); if (!f) break;
+    shots.push(f);
+    const urls = shots.map(x => URL.createObjectURL(x));
+    const v = await modal({
+      title: `Scan · ${shots.length} page${shots.length > 1 ? 's' : ''}`,
+      body: `<div class="scanprev">${urls.map(u => `<img src="${u}" alt="">`).join('')}</div><label class="row"><input type="checkbox" id="scClean" ${state.scanClean !== false ? 'checked' : ''}> Clean document look (whiter paper, darker text)</label>`,
+      buttons: [{ label: 'Cancel', value: null }, { label: '+ Add page', value: 'more', collect: true }, { label: 'Make PDF', value: 'done', primary: true, collect: true }],
+      collect: (r, val) => { state.scanClean = $('#scClean', r).checked; return val; }
+    });
+    urls.forEach(u => URL.revokeObjectURL(u));
+    if (v === 'more') continue;
+    if (v !== 'done') return;
+    try {
+      const files = state.scanClean !== false ? await Promise.all(shots.map(cleanScan)) : shots;
+      const pdf = await imagesToPdfFile(files);
+      await openMainFile(new File([await pdf.arrayBuffer()], `Scan_${new Date().toISOString().slice(0, 10)}.pdf`, { type: 'application/pdf' }));
+    } catch (e) { fail('Scan failed', e); }
+    return;
+  }
+}
+/** Brighten paper and deepen ink so phone photos of pages read like scans (local canvas work only). */
+async function cleanScan(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const ctx = c.getContext('2d');
+  ctx.filter = 'grayscale(1) contrast(1.45) brightness(1.12)';
+  ctx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88)); c.width = c.height = 0;
+  return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+}
+function wireHome() {
+  $('#hmOpen').onclick = openSheet;
+  $('#hmFiles').onclick = () => hubAction('files');
+  $('#hmScan').onclick = () => hubAction('scan');
+  $('#hmPhotos').onclick = () => hubAction('photos');
+  $('#hmAllTools').onclick = toolsSheet;
+  $('#hmTheme').onclick = toggleTheme;
+  $('#hmSettings').onclick = () => openPanel('settings');
+  $('#hdHome').onclick = () => $('#empty').scrollTo({ top: 0, behavior: 'smooth' });
+  $('#hdFiles').onclick = filesSheet;
+  $('#hdTools').onclick = toolsSheet;
+  $('#hdSettings').onclick = () => openPanel('settings');
+  $$('#empty .hm-tools [data-hub]').forEach(x => x.onclick = () => hubAction(x.dataset.hub));
+  $('#empty').addEventListener('click', (e) => {
+    const d = e.target.closest('[data-doc]'); if (d) { openSavedDoc(d.dataset.doc); return; }
+    const f = e.target.closest('[data-forget]'); if (f) forgetFromHome(f.dataset.forget);
+  });
 }
 
 /* ---- Option bar (tool settings / selected object actions) ---- */
@@ -4595,7 +5052,7 @@ async function onOptAction(a) {
   const s = selected(); if (!s) return;
   const { page: p, obj: o } = s;
   const i = p.objects.indexOf(o);
-  if (a === 'del') { commit('Delete object', () => { p.objects.splice(i, 1); touch(p); }); state.sel = null; onDocChanged(); }
+  if (a === 'del') { commit('Delete object', () => { p.objects.splice(i, 1); touch(p); }); state.sel = null; onDocChanged(); toast('Deleted', 'ok', 0, UNDO_ACTION); }
   else if (a === 'dup') { const c = structuredClone(o); c.id = newId(); moveObj(c, 12, 12); commit('Duplicate object', () => { p.objects.push(c); touch(p); }); select(p.id, c.id); }
   else if (a === 'front') commit('Bring to front', () => { p.objects.splice(i, 1); p.objects.push(o); touch(p); });
   else if (a === 'back') commit('Send to back', () => { p.objects.splice(i, 1); p.objects.unshift(o); touch(p); });
@@ -4619,18 +5076,112 @@ function openPanel(name) {
   hideCtx();
   $('#panel').classList.toggle('open', !!state.panel);
   document.body.classList.toggle('panel-open', !!state.panel);
-  const navName = !state.panel ? 'edit' : ['watermark', 'convert', 'pages'].includes(state.panel) ? state.panel : 'more';
+  const navName = !state.panel ? 'edit' : ['file', 'insert', 'watermark', 'convert', 'pages'].includes(state.panel) ? state.panel : state.panel === 'export' ? 'file' : 'more';
   $$('#toolbar [data-panel]').forEach(b => b.classList.toggle('active', b.dataset.panel === navName));
   if (state.panel) renderPanel();
 }
 function closePanelOnPhone() { if (window.innerWidth <= 760 && state.panel) openPanel(state.panel); }
-const PANEL_TITLES = { convert: 'Convert', more: 'More tools', find: 'Find text', watermark: 'Watermark', pages: 'Pages', forms: 'Form fields', export: 'Save & export', settings: 'Settings' };
+const PANEL_TITLES = { file: 'File', insert: 'Insert', convert: 'Convert', more: 'Tools', find: 'Find text', watermark: 'Watermark', pages: 'Pages', forms: 'Form fields', export: 'Save & export', settings: 'Settings' };
 function renderPanel() {
   const name = state.panel; if (!name) return;
   $('#panelTitle').textContent = PANEL_TITLES[name];
   const body = $('#panelBody');
-  const fn = { convert: panelConvert, more: panelMore, find: panelFind, watermark: panelWatermark, pages: panelPages, forms: panelForms, export: panelExport, settings: panelSettings }[name];
+  const fn = { file: panelFile, insert: panelInsert, convert: panelConvert, more: panelMore, find: panelFind, watermark: panelWatermark, pages: panelPages, forms: panelForms, export: panelExport, settings: panelSettings }[name];
   fn(body);
+}
+
+const tileIc = (attr, icon, title, sub, dis) => `<button class="tile" ${attr} ${dis ? 'disabled' : ''}><svg class="i"><use href="#i-${icon}"/></svg><span><b>${title}</b><small>${sub}</small></span></button>`;
+async function panelFile(b) {
+  const has = state.pages.length > 0, size = has ? [...new Set(state.pages.map(p => p.src))].reduce((n, id) => n + ((state.sources.get(id) || {}).bytes || []).length, 0) : 0;
+  b.innerHTML = `${has ? `<div class="note"><b>${esc(state.fileName)}</b><br>${state.pages.length} page${state.pages.length > 1 ? 's' : ''} · ${fmtBytes(size)} · ${state.edits || 0} edit${state.edits === 1 ? '' : 's'}${state.readOnly ? ' · view only' : ''}</div>` : ''}
+    <button class="btn primary big" id="flSave" ${has ? '' : 'disabled'}><svg class="i"><use href="#i-save"/></svg>Download PDF</button>
+    <div class="grid2 tiles-ic">
+      ${tileIc('id="flOpen"', 'open', 'Open', 'another PDF')}
+      ${tileIc('id="flScan"', 'camera', 'Scan', 'with camera')}
+      ${tileIc('id="flImg"', 'export', 'As image', 'PNG / JPG', !has)}
+      ${tileIc('id="flShare"', 'share', 'Share', 'Drive, WhatsApp…', !has)}
+      ${tileIc('id="flRename"', 'rename', 'Rename', 'file name', !has)}
+      ${tileIc('data-open="export"', 'gear', 'Save options', 'compress, privacy', !has)}
+      ${tileIc('id="flHome"', 'home', 'Home', 'all your files')}
+      ${tileIc('id="flClose"', 'close', 'Close file', 'remove from device', !has)}
+    </div>
+    <div class="psec"><h3>Recent files</h3><div id="flRecent" class="recentmini"><div class="note">Loading…</div></div></div>`;
+  $('#flSave', b).onclick = downloadPdf;
+  $('#flOpen', b).onclick = () => { closePanelOnPhone(); hubAction('files'); };
+  $('#flScan', b).onclick = () => { closePanelOnPhone(); scanToPdf(); };
+  $('#flImg', b).onclick = () => { openPanel('edit'); openDownloadSheet('png'); };
+  $('#flShare', b).onclick = sharePdf;
+  $('#flRename', b).onclick = renameDoc;
+  $('#flHome', b).onclick = showHome;
+  $('#flClose', b).onclick = closeDocument;
+  $$('[data-open]', b).forEach(x => x.onclick = () => openPanel(x.dataset.open));
+  const list = (await listRecent()).filter(r => r.id !== state.docId).slice(0, 5);
+  const box = $('#flRecent', b); if (!box) return;
+  box.innerHTML = list.length ? list.map(r => recentRow(r)).join('') : '<div class="note">Other files you open are kept here, on this device only.</div>';
+  box.onclick = async (e) => {
+    const d = e.target.closest('[data-doc]'), f = e.target.closest('[data-forget]');
+    if (d) { openPanel('edit'); openSavedDoc(d.dataset.doc); }
+    else if (f) { homeRecent = list; if (await forgetFromHome(f.dataset.forget)) renderPanel(); }
+  };
+}
+async function renameDoc() {
+  if (!needDoc()) return;
+  const v = await askText('Rename file', 'File name', baseName());
+  if (v == null) return;
+  const name = v.trim().replace(/[\\/:*?"<>|]+/g, '-').slice(0, 120);
+  if (!name) return;
+  state.fileName = /\.pdf$/i.test(name) ? name : name + '.pdf';
+  updateChrome(); persistSession(); if (state.panel === 'file') renderPanel();
+  toast('Renamed to ' + state.fileName, 'ok');
+}
+function panelInsert(b) {
+  const has = state.pages.length > 0;
+  b.innerHTML = `<div class="grid2 tiles-ic">
+      ${tileIc('data-tool2="text"', 'text', 'Text', 'tap to place', !has)}
+      ${tileIc('data-tool2="image"', 'image', 'Picture', 'photo or logo', !has)}
+      ${tileIc('id="inSign"', 'sign', 'Signature', 'draw once, reuse', !has)}
+      ${tileIc('data-tool2="rect"', 'rect', 'Shapes', 'box, circle, arrow', !has)}
+      ${tileIc('data-tool2="highlight"', 'hl', 'Highlight', 'mark text', !has)}
+      ${tileIc('data-tool2="field"', 'field', 'Form field', 'fillable box', !has)}
+      ${tileIc('id="inHF"', 'header', 'Header / footer', 'text on every page', !has)}
+      ${tileIc('id="inDate"', 'clock', 'Date', "today's date", !has)}
+      ${tileIc('id="inNum"', 'pages', 'Page numbers', '1, 2, 3…', !has)}
+      ${tileIc('data-pageop="blank"', 'blank', 'Blank page', 'after this page', !has)}
+      ${tileIc('id="inMark"', 'drop', 'Watermark', 'text or logo', !has)}
+      ${tileIc('id="inMerge"', 'merge', 'Another PDF', 'insert its pages', !has)}
+    </div>`;
+  $$('[data-tool2]', b).forEach(x => x.onclick = () => { setTool(x.dataset.tool2); openPanel('edit'); });
+  $('#inSign', b).onclick = () => { openPanel('edit'); placeSignature(); };
+  $('#inHF', b).onclick = headerFooterDialog;
+  $('#inDate', b).onclick = () => { state.opts.text.preset = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); setTool('text'); openPanel('edit'); toast("Tap the page where the date should go.", 'info'); };
+  $('#inNum', b).onclick = () => openPanel('pages');
+  $('#inMark', b).onclick = () => { state.wm.tab = 'add'; openPanel('watermark'); };
+  $('#inMerge', b).onclick = () => mergePdf(state.current + 1);
+}
+/** Header / footer: the same text on every page (e.g. institute name, test title, date). Ordinary text objects. */
+async function headerFooterDialog() {
+  if (!needDoc()) return;
+  const last = LS.get('headfoot', {}) || {};
+  const res = await modal({
+    title: 'Header & footer',
+    body: `<div class="col"><label>Header (top of each page)</label><input id="hfH" value="${esc(last.h || '')}" placeholder="e.g. Company name · Report 2026"></div>
+      <div class="col"><label>Footer (bottom of each page)</label><input id="hfF" value="${esc(last.f || '')}" placeholder="e.g. Page {page} of {total}"></div>
+      <div class="row"><label>Align <select id="hfA">${[['center', 'Centre'], ['left', 'Left'], ['right', 'Right']].map(([v, l]) => `<option value="${v}" ${last.a === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label>Size <input type="number" id="hfS" min="6" max="40" value="${safeNum(last.s, 10, 6, 40)}" style="width:64px"></label>
+        <label>Color <input type="color" id="hfC" value="${safeColor(last.c, '#333333')}"></label></div>
+      <label class="row"><input type="checkbox" id="hfSkip" ${last.skip ? 'checked' : ''}> Skip the first page (cover)</label>
+      <div class="note">Write <b>{page}</b> for the page number and <b>{total}</b> for the page count. Hindi works too. Each line becomes normal text — tap it later to move, change or delete.</div>`,
+    buttons: [{ label: 'Cancel', value: null }, { label: 'Add', primary: true, collect: true }],
+    collect: r => ({ h: $('#hfH', r).value.trim(), f: $('#hfF', r).value.trim(), a: $('#hfA', r).value, s: safeNum($('#hfS', r).value, 10, 6, 40), c: $('#hfC', r).value, skip: $('#hfSkip', r).checked })
+  });
+  if (!res || (!res.h && !res.f)) return;
+  LS.set('headfoot', res);
+  const pages = state.pages.filter((_, i) => !(res.skip && i === 0));
+  for (const [txt, v] of [[res.h, 'top'], [res.f, 'bottom']]) if (txt) {
+    const font = needsUnicode(txt) ? 'uni' : 'Helvetica';
+    addTextToPages(pages, { label: v === 'top' ? 'Add header' : 'Add footer', make: (n, t) => txt.replace(/\{page\}/g, n).replace(/\{total\}/g, t), pos: `${v}-${res.a}`, size: res.s, color: res.c, font });
+  }
+  toast(`Added to ${pages.length} page${pages.length > 1 ? 's' : ''}.`, 'ok', 0, UNDO_ACTION);
 }
 
 function panelFind(b) {
@@ -4770,7 +5321,10 @@ function panelSettings(b) {
     <div class="row"><label>Text color <input type="color" id="stTColor" value="${safeColor(s.textColor)}"></label><label>Font size <input type="number" id="stSize" min="4" max="200" value="${safeNum(s.fontSize, 16)}" style="width:64px"></label></div>
     <div class="row"><label>Pen color <input type="color" id="stColor" value="${safeColor(s.color)}"></label><label>Pen width <input type="number" id="stWidth" min="0.5" max="30" step="0.5" value="${safeNum(s.width, 3)}" style="width:64px"></label></div>
     <button class="btn outline" id="stApply">Save defaults</button></div>
-  <div class="psec"><h3>Appearance</h3><label class="row"><input type="checkbox" id="stTheme" ${s.theme === 'light' ? 'checked' : ''}> Light theme</label></div>
+  <div class="psec"><h3>Appearance</h3>
+    <div class="row">${ACCENTS.map(a => `<button class="btn ${s.accent === a ? 'active' : 'outline'}" data-accent="${a}"><span style="width:14px;height:14px;border-radius:7px;background:${ACCENT_HEX[a]};display:inline-block"></span>${a[0].toUpperCase() + a.slice(1)}</button>`).join('')}</div>
+    <label class="row"><input type="checkbox" id="stTheme" ${s.theme === 'light' ? 'checked' : ''}> Light theme</label>
+    <label class="row"><input type="checkbox" id="stEdDark" ${s.editorDark ? 'checked' : ''}> Dark editor (the page stands out on a dark background)</label></div>
   <div class="psec"><h3>Fonts on this device</h3>${fonts.length ? fonts.map(f => `<div class="row"><span style="flex:1">${esc(f.name)}</span><button class="btn sm danger" data-delfont="${esc(f.id)}">Remove</button></div>`).join('') : '<p class="note">No custom fonts yet. Upload a TTF/OTF (e.g. Noto Sans Devanagari for Hindi).</p>'}
     <button class="btn outline" id="stUpFont">Upload font…</button></div>
   <div class="psec"><h3>App lock</h3><div id="lockBox"></div></div>
@@ -4783,6 +5337,8 @@ function panelSettings(b) {
     saveSettings(); initOpts(); renderOptbar(); toast('Defaults saved.', 'ok');
   };
   $('#stTheme', b).onchange = e => { s.theme = e.target.checked ? 'light' : 'dark'; applyTheme(); saveSettings(); };
+  $('#stEdDark', b).onchange = e => { s.editorDark = e.target.checked; applyTheme(); saveSettings(); };
+  $$('[data-accent]', b).forEach(x => x.onclick = () => { s.accent = x.dataset.accent; applyTheme(); saveSettings(); renderPanel(); });
   $('#stUpFont', b).onclick = async () => { await pickFontFile(); renderPanel(); };
   $$('[data-delfont]', b).forEach(x => x.onclick = async () => {
     const id = x.dataset.delfont;
@@ -4893,19 +5449,14 @@ function wireUI() {
   $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo;
   $('#btnZoomIn').onclick = () => setZoom(state.zoom * 1.2);
   $('#btnZoomOut').onclick = () => setZoom(state.zoom / 1.2);
-  $('#btnFit').onclick = () => fitWidth();
   $('#btnTheme').onclick = toggleTheme;
-  $('#pzIn').onclick = () => setZoom(state.zoom * 1.2);
-  $('#pzOut').onclick = () => setZoom(state.zoom / 1.2);
-  $('#pzFit').onclick = () => fitWidth();
-  $('#pillPage').onclick = async () => {
-    if (!state.pages.length) return;
-    const v = await askText('Go to page', `Page number (1–${state.pages.length})`, String(state.current + 1));
-    const n = parseInt(v, 10); if (n >= 1) goToPage(n - 1);
-  };
+  $('#zoomLbl').onclick = () => fitWidth();
+  $('#btnPrev').onclick = () => goToPage(state.current - 1);
+  $('#btnNext').onclick = () => goToPage(state.current + 1);
+  $('#btnHome').onclick = showHome;
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#ctx')) hideCtx(); }, true);
   $('#viewer').addEventListener('scroll', hideCtx, { passive: true });
-  $('#sbToggle').onclick = () => $('#sidebar').classList.toggle('open');
+  $('#sbToggle').onclick = () => { if (window.innerWidth <= 760) $('#sidebar').classList.toggle('open'); else { document.body.classList.toggle('sb-closed'); redrawOverlays(); } };
   $('#pageInput').onchange = (e) => { const n = parseInt(e.target.value, 10); if (n >= 1) goToPage(n - 1); else e.target.value = state.current + 1; };
   $('#pageInput').onfocus = (e) => e.target.select();
   $('#panelClose').onclick = () => openPanel(state.panel);
@@ -4977,18 +5528,19 @@ async function boot() {
   loadSettings();
   wireUI();
   wireLock();
-  renderOptbar(); updateChrome(); wireHub();
+  document.body.classList.add('on-home'); applyTheme();
+  renderOptbar(); updateChrome(); wireHome();
   if (lockEnabled()) showLock();
   await pdfjsReady;
   if (!LIBS_OK) {
-    $('#empty .hub').innerHTML = '<h1>The app files could not load</h1><p>Some of the app\'s own files are missing or were blocked. Check your internet connection and reload once; after that the app works offline.</p><button class="btn primary" id="btnReload">Reload</button>';
+    $('#empty .home').innerHTML = '<h1>The app files could not load</h1><p>Some of the app\'s own files are missing or were blocked. Check your internet connection and reload once; after that the app works offline.</p><button class="btn primary" id="btnReload">Reload</button>';
     $('#btnReload').onclick = () => location.reload();
     return;
   }
   try { for (const f of await idbFonts('all')) await registerFont(f, false); } catch (e) { console.warn('fonts', e); }
   renderOptbar();
   ensureUniFonts().catch(e => console.warn('built-in fonts', e));
-  if (!lockEnabled()) resumeLastSession();
+  renderHome();
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) toast('App updated ✓ — reload the page to use the new version.', 'ok', 12000); });
