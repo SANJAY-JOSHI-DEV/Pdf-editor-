@@ -7,7 +7,7 @@
 <meta name="description" content="Private, in-browser PDF editor. Files never leave your device.">
 <title>Nexa PDF Editor</title>
 <!-- Strict CSP: scripts only from this page (hash-pinned at build time) and the pinned CDN. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1iZGga3Q9xFqiFKI71etN+850yT8wcvvRXuSYrxOoqQ='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-mEbAFWwgws+0JzHE0dU8pZKSDyVw1wV59SUv+q790Rs='; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; font-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563EB'/%3E%3Cpath d='M16 12H40L50 22V52H16Z' fill='%23fff'/%3E%3Cpath d='M40 12V22H50Z' fill='%23fff' opacity='.55'/%3E%3Cpath d='M24 44V26L40 44V28' fill='none' stroke='%232563EB' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -506,12 +506,12 @@ label.row>input[type=checkbox]:checked::after{width:22px;height:22px;border:none
 .swatches button.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px currentColor}
 .swatches button:active{transform:scale(.9)}
 .swatches button .i{width:16px;height:16px;color:#fff;stroke-width:3}
-.stepper{display:inline-flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;height:40px;overflow:hidden}
-.stepper button{width:34px;height:100%;border:none;background:transparent;color:var(--text);font-size:18px;cursor:pointer}
-.stepper button:active{background:var(--panel2)}
-.stepper input[type=number]{width:44px;min-height:0;height:100%;border:none;border-radius:0;background:transparent!important;text-align:center;padding:0;font-weight:600;-moz-appearance:textfield}
-.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.stepper input:focus{box-shadow:none}
+.nstep{display:inline-flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;height:40px;overflow:hidden}
+.nstep button{width:34px;height:100%;border:none;background:transparent;color:var(--text);font-size:18px;cursor:pointer}
+.nstep button:active{background:var(--panel2)}
+.nstep input[type=number]{width:44px;min-height:0;height:100%;border:none;border-radius:0;background:transparent!important;text-align:center;padding:0;font-weight:600;-moz-appearance:textfield}
+.nstep input::-webkit-inner-spin-button,.nstep input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nstep input:focus{box-shadow:none}
 .font-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .font-item .fi-ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
 .ed-dark .font-item .fi-ic,[data-theme=dark] .font-item .fi-ic{background:color-mix(in srgb,var(--accent) 20%,transparent)}
@@ -524,6 +524,38 @@ label.row>input[type=checkbox]:checked::after{width:22px;height:22px;border:none
 .modal textarea{min-height:110px}
 .modal .mf .btn{min-width:96px}
 .modal .mf .btn:not(.primary){background:var(--panel2);border-color:var(--line)}
+
+/* ===== Editor v2: lighter top, menu tabs with underline, compact tools, page chips ===== */
+.navbtn{position:relative;background:transparent!important;box-shadow:none!important;color:var(--muted);height:40px;padding:0 12px;font-size:14px;font-weight:600;border-radius:10px}
+.navbtn.active,[data-theme=light] .navbtn.active{background:transparent!important;color:var(--text)}
+.navbtn.active::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:3px;background:var(--accent)}
+#toolbar{gap:4px;padding:0 8px 8px}
+#tools{background:transparent;padding:0;gap:6px}
+.tool{height:58px;min-width:64px;border-radius:16px;gap:4px;font-size:11px;background:var(--panel2);border:1px solid transparent}
+.tool svg.i{width:21px;height:21px}
+.tool.active{background:var(--accent);color:#fff;box-shadow:0 8px 18px -8px var(--glow)}
+.tool:not(.active):hover{border-color:var(--line)}
+#pages{gap:30px;padding-top:38px}
+.page{border-radius:6px;overflow:visible}
+.page .pnum{top:-24px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#C9CAD6;background:rgba(255,255,255,.08);padding:3px 10px;border-radius:999px;letter-spacing:.3px}
+.page .pnum::before{content:"Page "}
+body:not(.ed-dark) .page .pnum{color:#5B5E72;background:rgba(20,20,40,.07)}
+#pagebar{background:var(--glass)}
+#pagebar .pagenav input{background:var(--panel2);border-color:transparent;text-align:center}
+@media (max-width:760px){
+  #optbar.hint-only{display:none}
+  #nav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  #nav{margin:0 -8px;padding:0 4px;border-bottom:1px solid var(--line)}
+  #toolbar{padding:0 8px 8px;gap:8px}
+  .navbtn{height:42px;padding:0 13px;font-size:14px}
+  .tool{height:52px;min-width:60px;font-size:10.5px;border-radius:14px;flex:none}
+  .tool svg.i{width:20px;height:20px}
+  #tools{transition:max-height .25s ease,opacity .2s,margin .25s;max-height:60px}
+  body.chrome-min #tools{max-height:0;opacity:0;margin-top:-8px;pointer-events:none}
+  body.chrome-min #optbar.hint-only{display:none}
+  #pages{padding:30px 12px 20px;gap:34px}
+  #pagebar{height:calc(54px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -2091,6 +2123,27 @@ function setTool(t) {
   if (t !== 'select') state.sel = null;
   $$('#toolbar .tool[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t || (b.dataset.group || '').split(',').includes(t)));
   updatePageClasses(); renderOptbar(); redrawOverlays();
+  tipOnce(t);
+}
+/** Phones: a tool's tip appears once as a message (the bar under the tools is hidden there to save space). */
+function tipOnce(t) {
+  if (window.innerWidth > 760 || !TOOL_HINTS[t] || !state.pages.length) return;
+  const seen = LS.get('tipsSeen', []) || [];
+  if (seen.includes(t)) return;
+  LS.set('tipsSeen', [...seen, t].slice(-40));
+  toast(TOOL_HINTS[t], 'info', 4500);
+}
+/** Phones: scrolling down through pages tucks the tools row away; scrolling up or tapping the menu brings it back. */
+function wireChromeAutoHide() {
+  const v = $('#viewer'); let last = 0, acc = 0;
+  v.addEventListener('scroll', () => {
+    const y = v.scrollTop, d = y - last; last = y;
+    if (window.innerWidth > 760 || document.body.classList.contains('panel-open') || state.sel) { document.body.classList.remove('chrome-min'); acc = 0; return; }
+    acc = (Math.sign(d) === Math.sign(acc)) ? acc + d : d;
+    if (y < 40 || acc < -60) document.body.classList.remove('chrome-min');
+    else if (acc > 90 && !DRAW_TOOLS.has(state.tool)) document.body.classList.add('chrome-min');
+  }, { passive: true });
+  $('#nav').addEventListener('click', () => document.body.classList.remove('chrome-min'));
 }
 function updatePageClasses() {
   for (const [id, pe] of pageEls) {
@@ -5068,6 +5121,7 @@ function renderOptbar() {
     if (TOOL_HINTS[t]) parts.push(`<span class="hint">${TOOL_HINTS[t]}</span>`);
   }
   ob.innerHTML = parts.join('');
+  ob.classList.toggle('hint-only', !s && parts.length === 1 && !!TOOL_HINTS[state.tool]);
 }
 /** "− 45° +" control: tap for ±1°, hold to run faster, or type a number. Presets below. */
 function angleStepper(v, attrs) {
@@ -5376,7 +5430,7 @@ function panelExport(b) {
 function panelSettings(b) {
   const s = state.settings;
   const fonts = [...state.fonts.values()];
-  const step = (id, v, min, max, st) => `<div class="stepper"><button type="button" data-step="-${st}" aria-label="Less">−</button><input type="number" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><button type="button" data-step="${st}" aria-label="More">+</button></div>`;
+  const step = (id, v, min, max, st) => `<div class="nstep"><button type="button" data-step="-${st}" aria-label="Less">−</button><input type="number" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><button type="button" data-step="${st}" aria-label="More">+</button></div>`;
   b.innerHTML = `<div class="psec"><h3>APPEARANCE</h3>
     <div class="set-row"><div class="sr-t"><b>Theme</b><small>Home screen and menus</small></div>
       <div class="seg"><button data-th="light" class="${s.theme === 'light' ? 'on' : ''}"><svg class="i"><use href="#i-sun"/></svg>Light</button><button data-th="dark" class="${s.theme !== 'light' ? 'on' : ''}"><svg class="i"><use href="#i-moon"/></svg>Dark</button></div></div>
@@ -5401,7 +5455,7 @@ function panelSettings(b) {
     saveSettings(); initOpts(); renderOptbar();
     const h = $('#stHint', b); if (h) { h.textContent = 'Saved ✓'; clearTimeout(h._t); h._t = setTimeout(() => { h.textContent = 'Changes are saved automatically'; }, 1500); }
   };
-  $$('.stepper', b).forEach(st => {
+  $$('.nstep', b).forEach(st => {
     const inp = $('input', st);
     $$('button', st).forEach(x => x.onclick = () => {
       const v = Math.round((+inp.value + +x.dataset.step) * 10) / 10;
@@ -5530,6 +5584,7 @@ function wireUI() {
   $('#btnHome').onclick = showHome;
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#ctx')) hideCtx(); }, true);
   $('#viewer').addEventListener('scroll', hideCtx, { passive: true });
+  wireChromeAutoHide();
   $('#sbToggle').onclick = () => { if (window.innerWidth <= 760) $('#sidebar').classList.toggle('open'); else { document.body.classList.toggle('sb-closed'); redrawOverlays(); } };
   $('#pageInput').onchange = (e) => { const n = parseInt(e.target.value, 10); if (n >= 1) goToPage(n - 1); else e.target.value = state.current + 1; };
   $('#pageInput').onfocus = (e) => e.target.select();
